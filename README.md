@@ -20,6 +20,7 @@ Página del curso: https://oneill162.github.io/tesi2108-reparacion/
 | `unidadH.html` | Unidad H: Dispositivos periféricos (tema: el teclado) |
 | `unidadI.html` | Unidad I: Conectores y cables (tema: el panel de parcheo) |
 | `unidadJ.html` | Unidad J: BIOS y UEFI (tema: la pantalla de configuración; simulador del BIOS) |
+| `unidadK.html` | Unidad K: Instalación de sistemas operativos (emuladores de Windows 11 y Ubuntu 24.04 con escritorios y terminal) |
 | `assets/kit.js` | Piezas comunes desde la Unidad B: fotos, créditos, clasificador y ejercicio corto |
 | `assets/deck.css`, `assets/deck.js` | Motor común de las presentaciones (heredado de TESI 2105): escala, transiciones, barra, índice, temporizador |
 | `assets/img/A/` a `J/` | Fotos de cada unidad (Wikimedia Commons; autor y licencia en la lámina de créditos) |

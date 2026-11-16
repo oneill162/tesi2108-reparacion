@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unidad K: Instalación de sistemas operativos · TESI 2108</title>
+<meta name="description" content="TESI 2108 Reparación de Computadoras. Unidad K: instalación y configuración de sistemas operativos, con emulación completa de la instalación de Windows 11 y de Ubuntu Linux, escritorios interactivos y lista de comandos.">
+<link rel="preload" href="assets/fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/deck.css">
+<style>
+/* Tema de la Unidad K: el asistente de instalación. Ventana de instalador con pasos a la izquierda y barra de progreso. */
+:root{--ground:#F1F4F8;--tone:#E0E6EE;--tone2:#C7D0DC;--ink:#0F172A;--soft:#475569;--accent:#0E7490;--accent-ink:#fff;--field:#0F172A;--field-ink:#F1F5F9;--hi:#22D3EE;--win:#0067C0;--ubu:#E95420}
+#bar{background:#0B1120}
+#map button.ch{background:transparent;box-shadow:inset 0 0 0 3px var(--hi)}
+#map button.ch.seen{background:var(--hi)}
+#map button.cur,#map button.ch.cur{background:#fff;box-shadow:none}
+button.go{background:var(--accent);color:#fff}
+button[aria-pressed=true]{background:var(--ink);color:#fff}
+
+/* capítulos: asistente de instalación */
+.wiz-ch{position:absolute;inset:0;background:radial-gradient(circle at 80% 20%,#16324a,#0B1120 60%);color:#fff;padding:56px 70px}
+.wiz-ch .win{position:absolute;left:70px;right:70px;top:60px;bottom:60px;background:#111C30;border:1px solid #2A3A55;display:grid;grid-template-columns:300px 1fr;box-shadow:0 30px 60px rgba(0,0,0,.4)}
+.wiz-ch .steps{background:#0C1526;padding:34px 26px;border-right:1px solid #2A3A55;font:600 19px var(--sans);display:flex;flex-direction:column;gap:14px}
+.wiz-ch .steps span{display:flex;gap:12px;align-items:center;color:#7C8BA5}
+.wiz-ch .steps span i{width:26px;height:26px;border-radius:50%;border:2px solid #3B4B66;flex:none;font:700 13px var(--mono);font-style:normal;display:flex;align-items:center;justify-content:center}
+.wiz-ch .steps span.done{color:#B9C6DA}.wiz-ch .steps span.done i{background:var(--hi);border-color:var(--hi);color:#0B1120}
+.wiz-ch .steps span.on{color:#fff}.wiz-ch .steps span.on i{border-color:var(--hi);color:var(--hi)}
+.wiz-ch .pane{padding:44px 50px;display:flex;flex-direction:column}
+.wiz-ch .tag{font:600 20px var(--mono);color:var(--hi)}
+.wiz-ch .ch-title{font-size:74px;line-height:.98;letter-spacing:-.035em;font-weight:800;margin-top:16px;max-width:760px}
+.wiz-ch .what{font-size:25px;line-height:1.4;max-width:700px;margin-top:20px;color:#C9D4E5}
+.wiz-ch .pg{margin-top:auto;height:8px;background:#22314B;border-radius:4px;overflow:hidden}
+.wiz-ch .pg b{display:block;height:100%;width:0;background:var(--hi);transition:width 1.6s cubic-bezier(.2,.8,.2,1) .4s}
+.wiz-ch .pgt{font:600 16px var(--mono);color:#7C8BA5;margin-top:8px}
+
+/* bloques */
+.ficha{background:#fff;padding:18px 22px}
+.ficha .k{font:600 16px var(--mono);color:var(--accent)}
+.ficha h3{margin-top:4px}
+.ficha p{font-size:19px;line-height:1.4;margin-top:6px;color:var(--soft)}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.msg{background:#fff;padding:12px 16px;font-size:20px;min-height:52px;margin-top:12px}
+.stat{background:var(--field);color:var(--field-ink);padding:14px 18px}
+.stat .v{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1;color:var(--hi)}
+.stat .l{font-size:18px;margin-top:6px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{font-size:17px}
+h3.sm{font-size:19px;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{font-size:17px;padding:9px 13px;background:#fff}
+.chip.sel{background:var(--ink);color:#fff}.chip.ok{background:#1E9E4F;color:#fff;opacity:.45}.chip.bad{background:#C0392B;color:#fff}
+.bins{display:grid;gap:10px;margin-top:12px}
+.bin{background:var(--field);color:var(--field-ink);padding:10px 12px;min-height:120px}
+.bin h3{font-size:19px;color:var(--hi)}
+.bin .in{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.bin .in span{background:rgba(255,255,255,.14);padding:4px 8px;font-size:15px}
+.req{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:12px}
+.req label{display:flex;justify-content:space-between;font-size:19px;font-weight:600;margin-top:8px;gap:10px;align-items:center}
+.req select{font-size:17px;padding:4px}
+.verdict{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.verdict div{padding:14px;font-weight:700;font-size:20px;color:#fff}
+.verdict small{display:block;font-weight:500;font-size:15px;margin-top:6px}
+.part{display:flex;height:70px;background:#fff;border:2px solid var(--tone2);margin-top:10px}
+.part i{display:flex;align-items:center;justify-content:center;font:700 14px var(--mono);color:#fff;border-right:2px solid #fff;font-style:normal;overflow:hidden;text-align:center}
+.part .ext{background:repeating-linear-gradient(45deg,#7C3AED 0 8px,#8B5CF6 8px 16px);display:flex;padding:6px;gap:4px}
+.part .ext i{background:#4C1D95;flex:1;border:0}
+table.t2{width:100%;border-collapse:collapse;font-size:17px;background:#fff}
+table.t2 th{background:var(--field);color:#fff;text-align:left;padding:8px 10px}
+table.t2 td{padding:8px 10px;border-bottom:1px solid var(--tone)}
+table.t2 tr.hl td{background:#CFFAFE}
+.cmdtbl{columns:4;column-gap:10px;margin-top:6px}
+.cmdtbl .g{break-inside:avoid;background:#fff;padding:6px 10px;margin-bottom:8px}
+.cmdtbl .g b{font:700 15px var(--mono);color:var(--accent);display:block;margin-bottom:2px}
+.cmdtbl .g div{display:grid;grid-template-columns:1fr;gap:0;font-size:13px;line-height:1.22;padding:1px 0}
+.cmdtbl code{font:700 14px var(--mono);color:var(--ink)}.cmdtbl .g div span{color:var(--soft)}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.tools button{background:#fff;text-align:left;padding:12px;font-size:17px;min-height:70px}
+.tools button code{display:block;font:700 15px var(--mono);color:var(--accent)}
+.tools button[aria-pressed=true]{background:var(--ink);color:#fff}.tools button[aria-pressed=true] code{color:var(--hi)}
+
+/* ===== máquinas virtuales ===== */
+.vmwrap{margin-top:6px}
+.vm{position:relative;height:505px;background:#000;overflow:hidden;border:1px solid #1e293b;font-family:"Segoe UI",var(--sans);user-select:none}
+.vmbar{display:flex;gap:10px;align-items:center;background:#1E293B;color:#CBD5E1;font:600 14px var(--mono);padding:5px 10px}
+.vmbar b{color:#fff}.vmbar .sp{flex:1}
+.vmbar button{font:600 13px var(--mono);padding:3px 9px;background:#334155;color:#fff}
+.vmbar button[aria-pressed=true]{background:var(--hi);color:#0B1120}
+.mis{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mis span{font:600 13.5px var(--sans);background:#fff;padding:4px 9px;color:var(--soft)}
+.mis span.ok{background:#DCFCE7;color:#14532D}
+.scr{position:absolute;inset:0;display:none}
+.scr.on{display:block}
+.vm input[type=text],.vm input[type=password]{font:16px "Segoe UI",var(--sans);padding:6px 8px;border:1px solid #888;width:100%}
+.vm .note{cursor:pointer;position:absolute;left:10px;bottom:10px;max-width:420px;background:rgba(15,23,42,.92);color:#E2E8F0;font:500 14px/1.4 var(--sans);padding:8px 12px;border-left:4px solid var(--hi);z-index:50}
+.vm .note b{color:var(--hi)}
+/* firmware */
+.fw{background:#0018A8;color:#fff;font:500 17px/1.6 var(--mono);padding:30px 40px}
+.fw .opt{padding:2px 10px;cursor:pointer}.fw .opt:hover,.fw .opt.sel{background:#F5D90A;color:#111}
+/* Windows */
+.wbg{background:radial-gradient(ellipse at 30% 110%,#3a7bd5 0,#1d3b8c 45%,#0b1e4d 80%)}
+.wdlg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:760px;min-height:430px;background:#fff;color:#1b1b1b;border-radius:8px;box-shadow:0 20px 50px rgba(0,0,0,.45);padding:26px 34px 70px}
+.wdlg h2{font:600 24px "Segoe UI",var(--sans);letter-spacing:0;margin:0}
+.wdlg p{font-size:15px;color:#444;margin-top:6px;line-height:1.45}
+.wdlg .flab{font-size:14px;color:#333;margin-top:14px;display:block}
+.wdlg select{font-size:15px;padding:6px;width:100%;margin-top:4px}
+.wdlg .acts{position:absolute;right:24px;bottom:18px;display:flex;gap:10px}
+.wdlg .acts button,.wbtn{font:600 14px "Segoe UI",var(--sans);padding:7px 22px;border-radius:4px;background:#0067C0;color:#fff}
+.wdlg .acts button.sec,.wbtn.sec{background:#efefef;color:#111;border:1px solid #ccc}
+.wdlg .lst{border:1px solid #ccc;margin-top:10px;max-height:210px;overflow:auto}
+.wdlg .lst div{padding:7px 10px;font-size:14px;cursor:pointer;display:grid;grid-template-columns:1fr 120px 120px 110px}
+.wdlg .lst div.h{background:#f3f3f3;font-weight:600;cursor:default}
+.wdlg .lst div.sel{background:#cce4f7}
+.wdlg .tools2{display:flex;gap:16px;margin-top:10px;font-size:14px}
+.wdlg .tools2 a{color:#0067C0;cursor:pointer;text-decoration:none}
+.wdlg .err{color:#b00020;font-size:14px;margin-top:8px;min-height:20px}
+.wdlg .radio{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.wdlg .radio label{display:flex;gap:10px;align-items:flex-start;font-size:15px;border:1px solid #ddd;padding:10px;border-radius:6px;cursor:pointer}
+.wprog{height:6px;background:#ddd;border-radius:3px;margin-top:20px;overflow:hidden}.wprog b{display:block;height:100%;width:0;background:#0067C0}
+.wblack{background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;font:400 18px "Segoe UI",var(--sans)}
+.wlogo{display:grid;grid-template-columns:44px 44px;gap:4px}.wlogo i{height:44px;background:#3a9bdc}
+.spin{width:40px;height:40px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:#fff;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.oobe{background:linear-gradient(135deg,#dfe9f5,#f6f8fb)}
+.ocard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:900px;height:470px;background:#fff;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.12);display:grid;grid-template-columns:360px 1fr;overflow:hidden}
+.ocard .art{background:linear-gradient(160deg,#cfe3fb,#eaf2fd);display:flex;align-items:center;justify-content:center;font-size:110px}
+.ocard .bd{padding:34px 36px 70px;position:relative}
+.ocard h2{font:600 26px "Segoe UI",var(--sans);color:#111;letter-spacing:0}
+.ocard p{font-size:15px;color:#555;margin-top:8px;line-height:1.45}
+.ocard .ol{border:1px solid #ddd;margin-top:14px;max-height:200px;overflow:auto;border-radius:6px}
+.ocard .ol div{padding:9px 12px;font-size:15px;cursor:pointer}
+.ocard .ol div.sel{background:#e5f1fb;box-shadow:inset 3px 0 0 #0067C0}
+.ocard .acts{position:absolute;right:30px;bottom:22px;display:flex;gap:10px}
+.ocard .acts button{font:600 14px "Segoe UI",var(--sans);padding:8px 24px;border-radius:4px;background:#0067C0;color:#fff}
+.ocard .acts button.sec{background:#efefef;color:#111;border:1px solid #ccc}
+.ocard label{display:block;font-size:14px;margin-top:10px}
+.tg{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:6px 0;border-bottom:1px solid #eee}
+.tg button{width:44px;height:22px;border-radius:11px;background:#888;padding:0;position:relative}
+.tg button::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.tg button[aria-pressed=true]{background:#0067C0}.tg button[aria-pressed=true]::after{left:25px}
+/* escritorio Windows */
+.wdesk{background:radial-gradient(ellipse at 50% 120%,#7fb2ff 0,#3c6fd8 30%,#1a3a8f 60%,#0b1a45 100%)}
+.wdesk .icons{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:8px}
+.dicon{width:80px;text-align:center;color:#fff;font-size:12px;cursor:pointer;padding:4px;border-radius:4px}
+.dicon:hover{background:rgba(255,255,255,.18)}
+.dicon i{display:block;font-style:normal;font-size:30px}
+.tbar{position:absolute;left:0;right:0;bottom:0;height:46px;background:rgba(240,243,249,.88);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;gap:4px;z-index:40}
+.tbar button{width:40px;height:38px;padding:0;font-size:20px;background:transparent;border-radius:4px}
+.tbar button:hover,.tbar button.run{background:rgba(0,0,0,.08)}
+.tbar .tray{position:absolute;right:10px;font:12px "Segoe UI",var(--sans);color:#111;text-align:right;line-height:1.3}
+.startm{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);width:560px;background:rgba(243,245,250,.97);border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.35);padding:20px;display:none;z-index:45;color:#111}
+.startm.on{display:block}
+.startm .pins{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.startm .pins div{text-align:center;font-size:12px;padding:8px 4px;border-radius:6px;cursor:pointer}
+.startm .pins div:hover{background:rgba(0,0,0,.06)}
+.startm .pins i{display:block;font-style:normal;font-size:26px}
+.startm .foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ddd;margin-top:14px;padding-top:10px;font-size:14px}
+.awin{position:absolute;background:#fff;color:#111;box-shadow:0 12px 36px rgba(0,0,0,.35);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;z-index:20;font:14px "Segoe UI",var(--sans)}
+.awin .tt{height:34px;display:flex;align-items:center;gap:8px;padding:0 6px 0 12px;background:#f3f3f3;cursor:move;font-size:13px;flex:none}
+.awin .tt span{flex:1}
+.awin .tt button{width:34px;height:26px;padding:0;background:transparent;font-size:14px}
+.awin .tt button:hover{background:#e81123;color:#fff}
+.awin .cnt{flex:1;overflow:auto;position:relative}
+.side2{display:grid;grid-template-columns:170px 1fr;height:100%}
+.side2 .nav{background:#f7f7f7;padding:8px;display:flex;flex-direction:column;gap:2px}
+.side2 .nav div{padding:7px 9px;border-radius:4px;cursor:pointer;font-size:13.5px}
+.side2 .nav div.on{background:#e5e5e5;box-shadow:inset 3px 0 0 #0067C0}
+.side2 .bd{padding:14px 18px;overflow:auto}
+.side2 h3{font:600 20px "Segoe UI",var(--sans);margin:0 0 8px}
+.kv{display:grid;grid-template-columns:160px 1fr;gap:4px 10px;font-size:13.5px}
+.kv span:nth-child(odd){color:#555}
+.tree div{padding:2px 4px;cursor:pointer;font-size:13.5px}
+.tree div.sel{background:#cce4f7}
+.term2{background:#0C0C0C;color:#CCC;font:13.5px/1.4 Consolas,var(--mono);padding:8px;height:100%;overflow:auto}
+.term2 .row{display:flex}.term2 input{flex:1;background:transparent;border:0;color:#CCC;font:inherit;outline:none;padding:0;width:auto}
+.term2 pre{margin:0;white-space:pre-wrap;font:inherit}
+.dmg{padding:12px}
+.dmg .dk{display:grid;grid-template-columns:120px 1fr;border:1px solid #999;margin-top:8px}
+.dmg .dk>div:first-child{background:#eee;padding:8px;font-size:12.5px}
+.dmg .vols{display:flex}
+.dmg .vols div{border-left:1px solid #999;padding:6px;font-size:12px;border-top:8px solid #2f5fb3}
+/* Ubuntu */
+.grub{background:#2C001E;color:#fff;font:500 17px/1.6 var(--mono);padding:30px 50px}
+.grub .box{border:1px solid #bbb;padding:10px;margin-top:10px}
+.grub .opt{padding:0 10px;cursor:pointer}.grub .opt.sel,.grub .opt:hover{background:#fff;color:#2C001E}
+.ubg{background:radial-gradient(circle at 70% 40%,#e95420 0,#77216F 45%,#2C001E 85%)}
+.usplash{background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;color:#fff;font:600 30px var(--sans)}
+.ucirc{width:90px;height:90px;border-radius:50%;border:10px solid #E95420;position:relative}
+.ucirc::after{content:"";position:absolute;inset:14px;border-radius:50%;background:#E95420}
+.udots{display:flex;gap:10px}.udots i{width:10px;height:10px;border-radius:50%;background:#555;animation:ud 1.2s infinite}
+.udots i:nth-child(2){animation-delay:.2s}.udots i:nth-child(3){animation-delay:.4s}.udots i:nth-child(4){animation-delay:.6s}.udots i:nth-child(5){animation-delay:.8s}
+@keyframes ud{30%{background:#fff}}
+.uwin{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:820px;height:480px;background:#fafafa;color:#222;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.5);display:flex;flex-direction:column;overflow:hidden;font-family:Ubuntu,var(--sans)}
+.uwin .hd{height:40px;background:#ebebeb;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none;position:relative}
+.uwin .bd{flex:1;padding:22px 40px;overflow:auto;position:relative}
+.uwin h2{font:300 28px var(--sans);letter-spacing:0;color:#222}
+.uwin p{font-size:14.5px;color:#555;margin-top:6px;line-height:1.45}
+.uwin .ft{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-top:1px solid #ddd;flex:none}
+.uwin .ft .dots{display:flex;gap:6px}.uwin .ft .dots i{width:8px;height:8px;border-radius:50%;background:#ccc}.uwin .ft .dots i.on{background:#E95420}
+.ubtn{font:600 14px var(--sans);padding:7px 20px;border-radius:6px;background:#E95420;color:#fff}
+.ubtn.sec{background:#e4e4e4;color:#222}
+.uopt{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.uopt label{display:flex;gap:10px;align-items:flex-start;font-size:15px;padding:10px 12px;border:1px solid #ddd;border-radius:8px;cursor:pointer;background:#fff}
+.uopt label small{display:block;color:#666;font-size:13px;margin-top:2px}
+.ulist{border:1px solid #ddd;border-radius:8px;max-height:220px;overflow:auto;background:#fff;margin-top:12px}
+.ulist div{padding:7px 12px;font-size:14.5px;cursor:pointer}
+.ulist div.sel{background:#E95420;color:#fff}
+.ptab{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px;background:#fff}
+.ptab th,.ptab td{border:1px solid #ddd;padding:5px 8px;text-align:left}
+.ptab tr.sel td{background:#fde3d8}
+.ufrm{display:grid;grid-template-columns:200px 1fr;gap:8px 12px;align-items:center;margin-top:10px;font-size:14.5px}
+.uslides{height:200px;border-radius:10px;background:linear-gradient(135deg,#E95420,#77216F);color:#fff;display:flex;align-items:center;justify-content:center;font:600 24px var(--sans);text-align:center;padding:20px;margin-top:10px}
+.ulog{background:#2b2b2b;color:#ddd;font:12px var(--mono);height:90px;overflow:auto;padding:6px;margin-top:8px;white-space:pre-wrap}
+.gdm{background:#2C2C2C;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;font-family:var(--sans)}
+.gdm .av{width:96px;height:96px;border-radius:50%;background:#E95420;display:flex;align-items:center;justify-content:center;font:700 40px var(--sans)}
+.udesk{background:radial-gradient(circle at 75% 60%,#e95420 0,#9c2f5b 25%,#4a1340 55%,#1b0716 90%)}
+.utop{position:absolute;left:0;right:0;top:0;height:28px;background:#000;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font:600 13px var(--sans);z-index:40}
+.udock{position:absolute;left:0;top:28px;bottom:0;width:60px;background:rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:8px;z-index:40}
+.udock button{width:46px;height:46px;padding:0;font-size:24px;background:transparent;border-radius:10px;position:relative}
+.udock button:hover{background:rgba(255,255,255,.15)}
+.udock button.run::before{content:"";position:absolute;left:-6px;top:20px;width:4px;height:6px;border-radius:2px;background:#E95420}
+.udock .apps{margin-top:auto;margin-bottom:10px}
+.uawin{position:absolute;background:#fafafa;color:#222;box-shadow:0 12px 36px rgba(0,0,0,.5);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;z-index:20;font:14px var(--sans)}
+.uawin .tt{height:38px;display:flex;align-items:center;justify-content:center;background:#ebebeb;cursor:move;font-weight:700;font-size:13.5px;position:relative;flex:none}
+.uawin .tt button{position:absolute;right:8px;width:24px;height:24px;border-radius:50%;padding:0;background:#ddd;font-size:12px}
+.uawin .tt button:hover{background:#E95420;color:#fff}
+.uawin .cnt{flex:1;overflow:auto;position:relative}
+.uterm{display:grid;grid-template-columns:1fr 270px;height:100%}
+.uterm .tx{background:#300A24;color:#fff;font:13.5px/1.4 "Ubuntu Mono",var(--mono);padding:8px;overflow:auto}
+.uterm .tx pre{margin:0;white-space:pre-wrap;font:inherit}
+.uterm .tx .row{display:flex;gap:0}
+.uterm .tx input{flex:1;background:transparent;border:0;color:#fff;font:inherit;outline:none;padding:0;width:auto}
+.uterm .pr{color:#8AE234;font-weight:700}.uterm .pb{color:#729FCF;font-weight:700}
+.uterm .cs{background:#1d0716;color:#eee;overflow:auto;padding:8px;font-size:12.5px}
+.uterm .cs b{display:block;color:#E95420;margin-top:8px;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.uterm .cs code{display:block;font:12.5px var(--mono);color:#fff;cursor:pointer;padding:2px 4px;border-radius:3px}
+.uterm .cs code:hover{background:#E95420}
+.uterm .cs span{display:block;color:#bbb;font-size:11.5px;padding:0 4px 3px}
+.ufiles{display:grid;grid-template-columns:150px 1fr;height:100%}
+.ufiles .nav{background:#f0f0f0;padding:8px;font-size:13px}
+.ufiles .nav div{padding:5px 8px;border-radius:5px}
+.ufiles .grid{display:flex;flex-wrap:wrap;gap:12px;padding:14px;align-content:flex-start}
+.ufiles .grid div{width:84px;text-align:center;font-size:12px}
+.ufiles .grid i{display:block;font-style:normal;font-size:38px}
+.appc{padding:14px;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.appc div{background:#fff;border:1px solid #ddd;border-radius:10px;padding:10px;display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;font-size:13px}
+.appc i{font-style:normal;font-size:30px}
+
+/* diagnóstico y ejercicio */
+.dx{display:grid;grid-template-columns:420px 1fr;gap:22px;margin-top:14px}
+.dx .list{display:flex;flex-direction:column;gap:8px}
+.dx .list button{text-align:left;font-size:17.5px;padding:10px 14px;background:#fff}
+.dx .list button[aria-pressed=true]{background:var(--ink);color:#fff}
+.dx .ans{background:#fff;padding:20px 24px;min-height:300px}
+.dx .ans .k{font:600 16px var(--mono);color:var(--accent)}
+.dx .ans p{font-size:21px;margin-top:6px}
+.quiz{margin-top:16px}
+.quiz .qz-q{font-size:30px;font-weight:700;line-height:1.2;min-height:76px}
+.quiz .ops{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.quiz .ops button{text-align:left;font-size:21px;padding:15px 18px;background:#fff;color:var(--ink)}
+.quiz .ops button.ok{background:#1E9E4F;color:#fff}
+.quiz .ops button.bad{background:#C0392B;color:#fff}
+.quiz .why{font-size:20px;margin-top:14px;min-height:62px;background:var(--tone);padding:12px 16px}
+.quiz .foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:21px;font-weight:600}
+.dots{display:flex;gap:6px}.dots i{width:22px;height:10px;background:var(--tone2)}.dots i.ok{background:#1E9E4F}.dots i.bad{background:#C0392B}.dots i.cur{background:var(--ink)}
+.discrow{position:absolute;left:72px;right:72px;bottom:40px}
+.slide.field-hi{background:var(--hi)}
+.field-hi .q{font-size:44px;line-height:1.08;letter-spacing:-.03em;font-weight:800;max-width:1120px}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage" data-name="TESI 2108 · Unidad K">
+
+<section class="slide chapter" data-title="Portada">
+  <div class="wiz-ch" data-wstep="0" data-pct="0" data-st="Iniciando el instalador…"><div class="tag" data-a>TESI 2108 · SEMANA 12</div><h1 class="ch-title mask" style="font-size:80px"><span>Unidad K: Instalación de sistemas operativos</span></h1><p class="what" data-a>Lunes 16 de noviembre de 2026 · Prof. Eduardo O. De Jesús Arroyo · Instituto Tecnológico de Puerto Rico</p></div>
+</section>
+
+<section class="slide" data-title="Al terminar la clase">
+  <h2 class="mask"><span>Al terminar la clase podrás…</span></h2>
+  <div class="grid3" style="margin-top:18px">
+    <div class="ficha" data-a><div class="k">K.1 · K.2</div><h3>Escoger cómo instalar</h3><p>Método de arranque (USB, DVD, PXE) y tipo de instalación.</p></div>
+    <div class="ficha" data-a><div class="k">K.3 · K.4</div><h3>Particionar y formatear</h3><p>Básica, dinámica, primaria, extendida, lógica; FAT32, exFAT, NTFS, ext4, APFS.</p></div>
+    <div class="ficha" data-a><div class="k">WINDOWS 11 · UBUNTU</div><h3>Instalar dos sistemas</h3><p>Paso a paso, en emulaciones completas, hasta el escritorio.</p></div>
+    <div class="ficha" data-a><div class="k">K.5 · K.6</div><h3>Usar las herramientas</h3><p>Del sistema y del Panel de control; comandos de Linux.</p></div>
+    <div class="ficha" data-a><div class="k">K.7 · K.8</div><h3>Mantener y asegurar</h3><p>Mantenimiento preventivo y seguridad básica de cada sistema.</p></div>
+    <div class="ficha" data-a><div class="k">K.9</div><h3>Virtualizar</h3><p>Máquinas virtuales del lado del cliente.</p></div>
+  </div>
+</section>
+
+<!-- CAP 1 -->
+<section class="slide chapter" data-title="01 · Antes de instalar">
+  <div class="wiz-ch" data-wstep="1" data-pct="15" data-st="Paso 1 de 5 · Preparación"><div class="tag" data-a>CAPÍTULO 01</div><h2 class="ch-title mask"><span>Antes de instalar</span></h2><p class="what" data-a>Requisitos, medio de arranque, tipo de instalación, particiones y sistemas de archivos.</p></div>
+</section>
+
+<section class="slide" data-title="Requisitos y medio de arranque">
+  <h2 class="mask"><span>¿Esta PC puede? Y ¿desde dónde arranca?</span></h2>
+  <div class="req">
+    <div data-a>
+      <div class="ficha">
+        <label>Procesador <select id="rq-cpu"><option value="2">64 bits · 2 núcleos · 1 GHz o más (8.ª gen. Intel / Ryzen 2000 o más nuevo)</option><option value="1">64 bits · CPU antigua (no está en la lista de Windows 11)</option><option value="0">32 bits</option></select></label>
+        <label>Memoria RAM <select id="rq-ram"><option>2</option><option selected>4</option><option>8</option><option>16</option></select></label>
+        <label>Almacenamiento (GB) <select id="rq-dsk"><option>32</option><option selected>64</option><option>128</option><option>512</option></select></label>
+        <label>Firmware <select id="rq-fw"><option value="1">UEFI con Secure Boot</option><option value="0">BIOS heredado (CSM)</option></select></label>
+        <label>TPM <select id="rq-tpm"><option value="2">TPM 2.0</option><option value="1">TPM 1.2</option><option value="0">Sin TPM</option></select></label>
+      </div>
+      <div class="verdict"><div id="vw"></div><div id="vu"></div></div>
+    </div>
+    <div data-a>
+      <h3>Métodos de arranque (K.1)</h3>
+      <table class="t2" style="margin-top:8px;font-size:16px"><tr><th>Método</th><th>Cuándo y cómo</th></tr>
+        <tr><td><b>USB</b></td><td>Lo más común (8 GB o más). Se crea con la Herramienta de creación de medios o Rufus (Windows) y con balenaEtcher o <code>dd</code> (Linux).</td></tr>
+        <tr><td><b>CD-ROM / DVD</b></td><td>Equipos viejos con unidad óptica. Windows 11 no cabe en un CD.</td></tr>
+        <tr><td><b>PXE (red)</b></td><td>La tarjeta de red descarga el instalador de un servidor (WDS). Ideal para muchas PC.</td></tr>
+        <tr><td><b>Archivo ISO</b></td><td>En máquinas virtuales se «inserta» la imagen .iso directamente.</td></tr></table>
+      <p class="small" style="margin-top:8px">En el BIOS/UEFI (Unidad J): la USB primero en el arranque, o el menú de arranque (F12, F11, Esc).</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Tipos de instalación">
+  <h2 class="mask"><span>Tipos de instalación: ¿cuál usas en cada caso?</span></h2>
+  <div class="chips" id="tc" data-a></div>
+  <div class="bins" id="tb" data-a style="grid-template-columns:repeat(4,1fr)">
+    <div class="bin" data-bin="limpia"><h3>Limpia</h3><div class="in"></div></div>
+    <div class="bin" data-bin="act"><h3>Actualización</h3><div class="in"></div></div>
+    <div class="bin" data-bin="rep"><h3>Reparación</h3><div class="in"></div></div>
+    <div class="bin" data-bin="multi"><h3>Arranque múltiple</h3><div class="in"></div></div>
+    <div class="bin" data-bin="desat"><h3>Desatendida</h3><div class="in"></div></div>
+    <div class="bin" data-bin="img"><h3>Imagen / implementación</h3><div class="in"></div></div>
+    <div class="bin" data-bin="red"><h3>Red remota</h3><div class="in"></div></div>
+    <div class="bin" style="background:var(--tone);color:var(--ink)"><h3 style="color:var(--accent)">Recuerda</h3><p style="font-size:15px;margin-top:4px">Limpia = borra todo. Actualización = conserva archivos y programas. Siempre respalda antes.</p></div>
+  </div>
+  <div class="msg" id="tm" data-a>Toca un caso y luego el tipo de instalación.</div>
+</section>
+
+<section class="slide" data-title="Particiones">
+  <h2 class="mask"><span>Particiona el disco (K.3)</span></h2>
+  <div class="cols" style="grid-template-columns:1fr 380px;gap:22px;margin-top:10px">
+    <div data-a>
+      <div class="seg" id="pst"><button data-s="mbr">Tabla MBR</button><button data-s="gpt">Tabla GPT</button></div>
+      <div class="part" id="pbar"></div>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap"><button id="pp">+ Primaria</button><button id="pe">+ Extendida</button><button id="pl">+ Lógica</button><button id="pr">Borrar todo</button></div>
+      <div class="msg" id="pm" style="min-height:80px"></div>
+    </div>
+    <div data-a>
+      <table class="t2"><tr><th>Término</th><th>Qué es</th></tr>
+        <tr><td>Primaria</td><td>Puede arrancar un sistema. MBR: máximo 4.</td></tr>
+        <tr><td>Extendida</td><td>Contenedor (solo una) para pasar de 4 en MBR.</td></tr>
+        <tr><td>Lógica</td><td>Vive dentro de la extendida.</td></tr>
+        <tr><td>Básica</td><td>Disco con particiones normales (lo común).</td></tr>
+        <tr><td>Dinámica</td><td>Windows: volúmenes que abarcan varios discos (distribuido, reflejado). Hoy: Espacios de almacenamiento.</td></tr></table>
+      <p class="small" style="margin-top:8px">GPT (UEFI) no necesita extendida ni lógicas: hasta 128 particiones.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Sistemas de archivos">
+  <h2 class="mask"><span>Sistemas de archivos: ¿cuál uso? (K.4)</span></h2>
+  <div class="cols" style="grid-template-columns:1fr 360px;gap:22px;margin-top:10px">
+    <div data-a>
+      <table class="t2" id="fst">
+        <tr><th>Sistema</th><th>Archivo máx.</th><th>Lo leen</th><th>Uso típico</th></tr>
+        <tr data-f="fat32"><td>FAT32</td><td>4 GB</td><td>Todos</td><td>USB pequeñas, partición EFI</td></tr>
+        <tr data-f="exfat"><td>exFAT</td><td>Enorme</td><td>Windows, macOS, Linux</td><td>USB y tarjetas SD grandes</td></tr>
+        <tr data-f="ntfs"><td>NTFS</td><td>Enorme</td><td>Windows (macOS solo lee)</td><td>Disco de Windows: permisos, cifrado, registro</td></tr>
+        <tr data-f="ext4"><td>ext4</td><td>16 TB</td><td>Linux</td><td>Disco de Linux</td></tr>
+        <tr data-f="apfs"><td>APFS</td><td>Enorme</td><td>macOS</td><td>Disco de Mac, optimizado para SSD</td></tr>
+        <tr data-f="cdfs"><td>CDFS / ISO 9660</td><td>—</td><td>Todos</td><td>CD y DVD</td></tr></table>
+      <p class="small" style="margin-top:8px">Formato rápido: solo crea la tabla nueva (segundos). Formato completo: además revisa sectores dañados y sobrescribe (tarda mucho).</p>
+    </div>
+    <div data-a>
+      <h3 class="sm" style="margin-top:0">Tamaño del archivo más grande</h3><div class="seg" id="fsz"><button data-v="1">1 GB</button><button data-v="6">6 GB</button></div>
+      <h3 class="sm">¿Dónde se usará?</h3><div class="seg" id="fwh"><button data-v="todos">Windows y Mac</button><button data-v="win">Disco de Windows</button><button data-v="lin">Disco de Linux</button><button data-v="viejo">TV o equipo viejo</button></div>
+      <div class="stat" style="margin-top:12px"><div class="v" id="fv"></div><div class="l" id="fl"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CAP 2 WINDOWS -->
+<section class="slide chapter" data-title="02 · Instalar Windows 11">
+  <div class="wiz-ch" data-wstep="2" data-pct="40" data-st="Paso 2 de 5 · Windows 11"><div class="tag" data-a>CAPÍTULO 02</div><h2 class="ch-title mask"><span>Instalar Windows 11</span></h2><p class="what" data-a>Una máquina virtual completa: arranque desde USB, instalador, particiones, configuración inicial y escritorio.</p></div>
+</section>
+
+<section class="slide" data-title="Emulador: Windows 11">
+  <div class="vmwrap">
+    <div class="vmbar"><b>VM · TESI2108-W11</b><span>8 GB RAM · 128 GB SSD · UEFI · TPM 2.0 · USB WIN11_ES</span><span class="sp"></span><button id="w-fast" aria-pressed="true">Acelerar esperas</button><button id="w-help" aria-pressed="true">Notas del profesor</button><button id="w-reset">Reiniciar VM</button></div>
+    <div class="vm" id="wvm"></div>
+    <div class="mis" id="wmis"></div>
+  </div>
+</section>
+
+<!-- CAP 3 LINUX -->
+<section class="slide chapter" data-title="03 · Instalar Ubuntu Linux">
+  <div class="wiz-ch" data-wstep="3" data-pct="65" data-st="Paso 3 de 5 · Ubuntu"><div class="tag" data-a>CAPÍTULO 03</div><h2 class="ch-title mask"><span>Instalar Ubuntu Linux</span></h2><p class="what" data-a>Ubuntu 24.04 LTS: GRUB, instalador, particiones manuales, cuenta, terminal y escritorio. Con la lista de comandos a mano.</p></div>
+</section>
+
+<section class="slide" data-title="Emulador: Ubuntu">
+  <div class="vmwrap">
+    <div class="vmbar"><b>VM · TESI2108-UBUNTU</b><span>4 GB RAM · 64 GB SSD · UEFI · USB Ubuntu 24.04.1 LTS</span><span class="sp"></span><button id="u-fast" aria-pressed="true">Acelerar esperas</button><button id="u-help" aria-pressed="true">Notas del profesor</button><button id="u-reset">Reiniciar VM</button></div>
+    <div class="vm" id="uvm"></div>
+    <div class="mis" id="umis"></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Lista de comandos de Linux">
+  <h2 class="mask" style="font-size:40px"><span>Comandos de Linux para instalar y configurar</span></h2>
+  <div class="row" data-a style="margin-top:4px;align-items:center"><span class="small">En Ubuntu y Debian. <code>sudo</code> = ejecutar como administrador (pide tu contraseña).</span><button class="go" id="cdl">Descargar la lista (.txt)</button></div>
+  <div class="cmdtbl" id="cmdtbl" data-a></div>
+</section>
+
+<!-- CAP 4 -->
+<section class="slide chapter" data-title="04 · Después de instalar">
+  <div class="wiz-ch" data-wstep="4" data-pct="90" data-st="Paso 4 de 5 · Configuración"><div class="tag" data-a>CAPÍTULO 04</div><h2 class="ch-title mask"><span>Después de instalar</span></h2><p class="what" data-a>Herramientas del sistema, Panel de control, mantenimiento preventivo, seguridad y virtualización.</p></div>
+</section>
+
+<section class="slide" data-title="Herramientas del sistema">
+  <h2 class="mask"><span>Herramientas y Panel de control (K.5 · K.6)</span></h2>
+  <div class="tools" id="tools" data-a></div>
+  <div class="msg" id="toolm" data-a style="min-height:84px">Toca una herramienta. Todas se abren con Windows + R y el comando.</div>
+</section>
+
+<section class="slide" data-title="Mantenimiento y seguridad">
+  <h2 class="mask"><span>Mantenimiento preventivo y seguridad (K.7 · K.8)</span></h2>
+  <div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">
+    <div data-a>
+      <table class="t2" style="font-size:15.5px"><tr><th>Cada…</th><th>Windows</th><th>Linux (Ubuntu)</th></tr>
+        <tr><td>Semana</td><td>Windows Update; antivirus (Defender)</td><td><code>sudo apt update &amp;&amp; sudo apt upgrade</code></td></tr>
+        <tr><td>Mes</td><td>Liberador de espacio; Optimizar unidades (TRIM en SSD, desfragmentar en HDD)</td><td><code>sudo apt autoremove</code>; <code>df -h</code></td></tr>
+        <tr><td>Siempre</td><td>Historial de archivos / copia de seguridad; punto de restauración</td><td>Copias con Déjà Dup o <code>rsync</code></td></tr>
+        <tr><td>Problemas</td><td><code>sfc /scannow</code>, <code>chkdsk</code></td><td><code>sudo fsck</code> (disco desmontado)</td></tr></table>
+    </div>
+    <div data-a>
+      <table class="t2" style="font-size:15.5px"><tr><th>Seguridad</th><th>Windows</th><th>Linux</th></tr>
+        <tr><td>Cuentas</td><td>Estándar para el día a día; administrador aparte. UAC pide permiso.</td><td>Usuario normal; <code>sudo</code> solo cuando hace falta.</td></tr>
+        <tr><td>Firewall</td><td>Firewall de Windows Defender</td><td><code>sudo ufw enable</code></td></tr>
+        <tr><td>Cifrado</td><td>BitLocker (Pro) / cifrado del dispositivo</td><td>LUKS al instalar</td></tr>
+        <tr><td>Actualizaciones</td><td>Automáticas</td><td>«Actualizaciones desatendidas»</td></tr></table>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Virtualización del lado del cliente">
+  <h2 class="mask"><span>Virtualización del lado del cliente (K.9)</span></h2>
+  <div class="grid3" style="margin-top:14px">
+    <div class="ficha" data-a><div class="k">HIPERVISOR TIPO 2</div><h3>Sobre tu sistema</h3><p>VirtualBox, VMware Workstation, Hyper-V en Windows Pro. Corre «dentro» de Windows o Linux.</p></div>
+    <div class="ficha" data-a><div class="k">REQUISITOS</div><h3>Del equipo anfitrión</h3><p>VT-x/AMD-V activado en el BIOS (Unidad J), RAM para ambos sistemas y espacio en disco.</p></div>
+    <div class="ficha" data-a><div class="k">VENTAJAS</div><h3>Practicar sin riesgo</h3><p>Instantáneas para volver atrás, probar otros sistemas, aislar programas.</p></div>
+  </div>
+  <div class="ficha" data-a style="margin-top:14px"><div class="k">REPARTE LA RAM: ANFITRIÓN DE <b id="vmr">16</b> GB</div>
+    <input type="range" id="vmrange" min="2" max="14" value="4" style="width:100%;accent-color:var(--accent)">
+    <div class="part" id="vmbar2" style="height:50px"></div><p id="vmm" style="margin-top:8px"></p></div>
+</section>
+
+<section class="slide" data-title="Diagnostica la falla">
+  <h2 class="mask"><span>Problemas comunes al instalar</span></h2>
+  <div class="dx"><div class="list" id="dx1" data-a></div>
+    <div class="ans" data-a><div class="k" id="dx1-k">SÍNTOMA</div><h3 id="dx1-h" style="font-size:28px">Escoge un síntoma</h3><p id="dx1-c"></p><p id="dx1-s" style="color:var(--soft)"></p></div></div>
+</section>
+
+<section class="slide field-hi" data-title="Actividad: instala los dos sistemas">
+  <p class="small" style="color:var(--ink);font-size:24px;font-weight:700">Laboratorio A-208 · individual · 40 minutos</p>
+  <p class="q sub">Completa las dos emulaciones con todas sus misiones. Anota: tipo de instalación, particiones que se crearon, sistema de archivos y los comandos que usaste. Si tu PC tiene VirtualBox, repite la instalación de Ubuntu en una máquina virtual real.</p>
+  <div class="discrow"><div class="timer" data-timer="2400"></div></div>
+</section>
+
+<section class="slide" data-title="Ejercicio corto">
+  <h2 class="mask"><span>Ejercicio corto: seis preguntas</span></h2>
+  <div class="quiz" id="qz" data-a>
+    <div class="qz-q"></div><div class="ops"></div><div class="why"></div>
+    <div class="foot"><div class="dots"></div><span class="qz-n"></span><button class="go qz-next">Siguiente</button></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Referencias">
+  <h2 class="mask"><span>Referencias</span></h2>
+  <div class="ficha" data-a style="margin-top:14px;font-size:19px;line-height:1.6">
+    Canonical. (2024). <i>Ubuntu Desktop installation tutorial</i> y documentación de Ubuntu 24.04 LTS. https://ubuntu.com/tutorials<br>
+    CompTIA. (2025). <i>CompTIA A+ Core 2 (220-1202) exam objectives</i>. CompTIA.<br>
+    Meyers, M. (2025). <i>CompTIA A+ certification all-in-one exam guide</i> (11th ed.). McGraw-Hill.<br>
+    Microsoft. (s.f.). <i>Requisitos del sistema de Windows 11</i> y <i>Crear medios de instalación para Windows</i>. https://support.microsoft.com<br>
+    Instituto Tecnológico de Puerto Rico. (2026). <i>Prontuario TESI 2108: Reparación de Computadoras</i> (rev. mayo 2026), Unidad K.<br><br>
+    <span class="small">Las pantallas de los emuladores son recreaciones didácticas simplificadas; los nombres de las opciones siguen las versiones en español de Windows 11 (24H2) y Ubuntu 24.04 LTS. Windows es marca de Microsoft y Ubuntu de Canonical.</span>
+  </div>
+</section>
+
+<section class="slide chapter" data-title="Cierre">
+  <div class="wiz-ch" data-wstep="5" data-pct="100" data-st="Instalación completada · Reiniciar ahora"><div class="tag" data-a>INSTALACIÓN COMPLETADA</div><h2 class="ch-title mask"><span>Próxima: seguridad y mantenimiento</span></h2><p class="what" data-a>Lunes 23 de noviembre, Unidad L: amenazas, copias de respaldo, buenas prácticas y destrucción segura de datos.</p></div>
+</section>
+
+</div></div>
+<script src="assets/deck.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+function press(cont,attr,val){[].forEach.call(cont.querySelectorAll('['+attr+']'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute(attr))===String(val))})}
+function each(el,fn){[].forEach.call(el.children,fn)}
+function segs(id,attr,fn){each($(id),function(b){if(b.hasAttribute(attr))b.onclick=function(){fn(b.getAttribute(attr))}})}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* ---------- capítulos: asistente ---------- */
+var STEPS=['Preparación','Windows 11','Ubuntu','Configuración','Listo'];
+[].forEach.call(document.querySelectorAll('.wiz-ch'),function(w){var s=+w.dataset.wstep,inner=w.innerHTML;
+  w.innerHTML='<div class="win"><div class="steps">'+STEPS.map(function(t,i){var c=i+1<s?'done':(i+1===s?'on':'');if(s===5&&i===4)c='done';return '<span class="'+c+'"><i>'+(i+1<s||(s===5)?'✓':(i+1))+'</i>'+t+'</span>'}).join('')+'</div><div class="pane">'+inner+'<div class="pg"><b></b></div><div class="pgt">'+w.dataset.st+'</div></div></div>'});
+document.addEventListener('deck:slide',function(e){[].forEach.call(document.querySelectorAll('.wiz-ch .pg b'),function(b){b.style.width='0'});var w=e.detail.slide.querySelector('.wiz-ch');if(w)requestAnimationFrame(function(){w.querySelector('.pg b').style.width=w.dataset.pct+'%'})});
+
+/* ---------- requisitos ---------- */
+function req(){var c=+$('rq-cpu').value,r=+$('rq-ram').value,d=+$('rq-dsk').value,f=+$('rq-fw').value,t=+$('rq-tpm').value,wf=[],uf=[];
+  if(c<2)wf.push(c===0?'CPU de 32 bits':'CPU no compatible');if(r<4)wf.push('menos de 4 GB de RAM');if(d<64)wf.push('menos de 64 GB');if(!f)wf.push('sin UEFI/Secure Boot');if(t<2)wf.push('sin TPM 2.0');
+  if(c===0)uf.push('Ubuntu 24.04 es solo de 64 bits');if(r<4)uf.push('se recomiendan 4 GB');if(d<25)uf.push('mínimo 25 GB');
+  $('vw').style.background=wf.length?'#B91C1C':'#15803D';$('vw').innerHTML='Windows 11: '+(wf.length?'NO':'SÍ')+'<small>'+(wf.length?wf.join(' · '):'Cumple los requisitos')+'</small>';
+  $('vu').style.background=uf.length?'#B91C1C':'#15803D';$('vu').innerHTML='Ubuntu 24.04: '+(uf.length?'NO':'SÍ')+'<small>'+(uf.length?uf.join(' · '):'Recomendado: 4 GB RAM, 25 GB, 64 bits')+'</small>'}
+['rq-cpu','rq-ram','rq-dsk','rq-fw','rq-tpm'].forEach(function(i){$(i).onchange=req});req();
+
+/* ---------- tipos de instalación ---------- */
+Kit.sorter($('tc'),$('tb'),[['PC nueva con disco vacío','limpia','Limpia: desde cero.'],['Virus que no se va: borrar todo y empezar','limpia','Limpia, después de respaldar.'],
+ ['Pasar de Windows 10 a 11 sin perder archivos','act','Actualización (in-place).'],['Windows no arranca y quieres conservar todo','rep','Reparación desde el medio de instalación.'],
+ ['Windows y Ubuntu en la misma PC','multi','Arranque múltiple: el cargador pregunta cuál usar.'],['30 PC iguales sin contestar preguntas','desat','Desatendida: archivo de respuestas (autounattend.xml / autoinstall).'],
+ ['Copiar una PC configurada a las demás','img','Imagen: se captura y se implementa (Sysprep, Clonezilla).'],['Instalar por la red desde un servidor','red','Red remota: PXE + servidor de instalación.']],$('tm'),'¡Completo! Antes de cualquier instalación: respalda los datos.');
+
+/* ---------- particiones ---------- */
+var PT='mbr',parts=[];
+function pdraw(){press($('pst'),'data-s',PT);var used=0,h='';parts.forEach(function(p,i){if(p.t==='e'){h+='<div class="ext" style="width:'+p.s+'%">'+(p.l.length?p.l.map(function(l,j){return '<i>L'+(j+1)+'</i>'}).join(''):'<i style="background:transparent">Extendida vacía</i>')+'</div>'}
+  else h+='<i style="width:'+p.s+'%;background:'+['#0E7490','#2563EB','#0891B2','#1D4ED8'][i%4]+'">P'+(i+1)+'</i>';used+=p.s});
+  if(used<100)h+='<i style="flex:1;background:#94A3B8">Sin asignar</i>';$('pbar').innerHTML=h}
+function pfree(){return 100-parts.reduce(function(a,p){return a+p.s},0)}
+$('pp').onclick=function(){var n=parts.length;if(PT==='mbr'&&n>=4){$('pm').textContent='MBR: ya hay 4 particiones. Para más, una de ellas debe ser extendida.';return}if(PT==='gpt'&&n>=128)return;if(pfree()<10){$('pm').textContent='No queda espacio sin asignar.';return}
+  parts.push({t:'p',s:Math.min(PT==='gpt'?12:20,pfree())});pdraw();$('pm').textContent='Primaria '+parts.length+' creada.'+(PT==='mbr'&&parts.length===4?' Llegaste al máximo de MBR.':'')};
+$('pe').onclick=function(){if(PT==='gpt'){$('pm').textContent='GPT no usa particiones extendidas ni lógicas: crea las primarias que necesites (hasta 128).';return}
+  if(parts.some(function(p){return p.t==='e'})){$('pm').textContent='Solo puede haber una extendida.';return}if(parts.length>=4){$('pm').textContent='No hay lugar: ya hay 4 entradas en la tabla MBR.';return}if(pfree()<10){$('pm').textContent='No queda espacio.';return}
+  parts.push({t:'e',s:pfree(),l:[]});pdraw();$('pm').textContent='Extendida creada con todo el espacio libre. Ahora crea lógicas dentro.'};
+$('pl').onclick=function(){var e=parts.filter(function(p){return p.t==='e'})[0];if(!e){$('pm').textContent=PT==='gpt'?'GPT no tiene lógicas.':'Primero crea una extendida: las lógicas viven dentro de ella.';return}e.l.push(1);pdraw();$('pm').textContent='Lógica '+e.l.length+' creada dentro de la extendida.'};
+$('pr').onclick=function(){parts=[];pdraw();$('pm').textContent='Disco vacío.'};
+segs('pst','data-s',function(s){PT=s;parts=[];pdraw();$('pm').textContent=s==='mbr'?'MBR: hasta 4 primarias, o 3 primarias + 1 extendida con lógicas. Discos hasta 2 TB.':'GPT: hasta 128 primarias, sin extendida. Necesario para UEFI y discos grandes.'});
+PT='mbr';pdraw();$('pm').textContent='MBR: hasta 4 primarias, o 3 primarias + 1 extendida con lógicas. Discos hasta 2 TB.';press($('pst'),'data-s','mbr');
+
+/* ---------- sistemas de archivos ---------- */
+var fz='6',fw='todos';
+function fsys(){press($('fsz'),'data-v',fz);press($('fwh'),'data-v',fw);var r,why;
+  if(fw==='todos'){r=fz==='6'?'exfat':'exfat';why=fz==='6'?'FAT32 no acepta archivos de más de 4 GB; exFAT sí y lo leen Windows, macOS y Linux.':'exFAT (o FAT32, porque el archivo es pequeño). exFAT es más moderno.'}
+  else if(fw==='win'){r='ntfs';why='NTFS: permisos, cifrado (BitLocker/EFS), registro de cambios (journaling).'}
+  else if(fw==='lin'){r='ext4';why='ext4: el sistema de archivos estándar de Linux.'}
+  else{r=fz==='6'?'exfat':'fat32';why=fz==='6'?'Muchos TV viejos solo leen FAT32, pero el archivo pasa de 4 GB: prueba exFAT o divide el archivo.':'FAT32: lo lee casi cualquier equipo.'}
+  $('fv').textContent=r.toUpperCase();$('fl').textContent=why;[].forEach.call($('fst').querySelectorAll('tr[data-f]'),function(t){t.className=t.dataset.f===r?'hl':''})}
+segs('fsz','data-v',function(v){fz=v;fsys()});segs('fwh','data-v',function(v){fw=v;fsys()});fsys();
+
+/* ===================== utilidades de los emuladores ===================== */
+function mkVM(root,fastBtn,helpBtn){var V={root:root,fast:true,help:true,timers:[],
+  later:function(fn,ms){var t=setTimeout(fn,V.fast?Math.max(80,ms/6):ms);V.timers.push(t);return t},
+  clear:function(){V.timers.forEach(clearTimeout);V.timers=[]},
+  show:function(html,cls){V.clear2&&V.clear2();root.innerHTML='<div class="scr on '+(cls||'')+'">'+html+'</div>'+(V.help&&V.noteTxt?'<div class="note">'+V.noteTxt+' <span style="opacity:.6">(clic para ocultar)</span></div>':'');return root.firstChild},
+  note:function(t){V.noteTxt=t;var n=root.querySelector('.note');if(!V.help||!t){if(n)n.remove();return}if(!n){n=document.createElement('div');n.className='note';root.appendChild(n)}n.innerHTML=t+' <span style="opacity:.6">(clic para ocultar)</span>'}};
+  root.addEventListener('click',function(e){var n=e.target.closest&&e.target.closest('.note');if(n)n.remove()});
+  fastBtn.onclick=function(){V.fast=!V.fast;fastBtn.setAttribute('aria-pressed',V.fast)};
+  helpBtn.onclick=function(){V.help=!V.help;helpBtn.setAttribute('aria-pressed',V.help);V.note(V.noteTxt)};
+  return V}
+function drag(win,handle,bounds){handle.onpointerdown=function(e){if(e.target.tagName==='BUTTON')return;var st=document.getElementById('stage').getBoundingClientRect(),sc=st.width/1280,sx=e.clientX,sy=e.clientY,ox=win.offsetLeft,oy=win.offsetTop;
+  win.style.zIndex=++drag.z;handle.setPointerCapture(e.pointerId);handle.onpointermove=function(m){win.style.left=Math.max(-200,Math.min(bounds.offsetWidth-80,ox+(m.clientX-sx)/sc))+'px';win.style.top=Math.max(0,Math.min(bounds.offsetHeight-60,oy+(m.clientY-sy)/sc))+'px'};
+  handle.onpointerup=function(){handle.onpointermove=null}};win.onpointerdown=function(){win.style.zIndex=++drag.z}}
+drag.z=30;
+function missions(el,list,done){el.innerHTML=list.map(function(m){return '<span class="'+(done[m[0]]?'ok':'')+'">'+(done[m[0]]?'✓ ':'○ ')+m[1]+'</span>'}).join('')}
+function fwMenu(V,items,onPick,title){var sel=0;function draw(){var s=V.show('<div style="font-size:22px;font-weight:700">'+title+'</div><div style="margin-top:6px;color:#C9CEE8">Menú de arranque · ↑ ↓ y Enter, o haz clic</div><div style="margin-top:24px;border:3px double #C9CEE8;padding:12px">'+items.map(function(t,i){return '<div class="opt'+(i===sel?' sel':'')+'" data-i="'+i+'">'+t+'</div>'}).join('')+'</div>','fw');
+  [].forEach.call(s.querySelectorAll('.opt'),function(o){o.onclick=function(){onPick(+o.dataset.i)}})}draw()}
+
+/* ===================== WINDOWS 11 ===================== */
+var W=mkVM($('wvm'),$('w-fast'),$('w-help')),WS,WMIS=[['inst','Instalar Windows 11'],['about','Ver Acerca de'],['upd','Windows Update al día'],['drv','Arreglar el controlador de red'],['disk','Ver las particiones'],['cmd','Usar 3 comandos en la terminal'],['cpl','Abrir el Panel de control']];
+function wreset(){W.clear();WS={lang:'Español (México)',kb:'Latinoamericano',key:'',ed:'Windows 11 Pro',parts:[],sel:-1,pc:'',user:'',pass:'',region:'Puerto Rico',done:{},act:false,upd:0,drv:false,cmds:{},net:false};missions($('wmis'),WMIS,WS.done);wBoot()}
+function wdone(k){if(WS.done[k])return;WS.done[k]=1;missions($('wmis'),WMIS,WS.done)}
+function wBoot(){W.note('Paso 1: al encender, presiona la tecla del <b>menú de arranque</b> y escoge la memoria USB (Unidad J).');
+  fwMenu(W,['Windows Boot Manager (Disco 0) – vacío','UEFI: USB Kingston DataTraveler 3.0 (WIN11_ES)','UEFI: Red PXE IPv4 (Intel Ethernet)','Entrar a la configuración'],function(i){
+    if(i===0){W.show('<div style="padding:30px;font:18px var(--mono);color:#ddd">No se encontró un dispositivo de arranque.<br>Inserta un medio de arranque y presiona una tecla…<br><br><button class="wbtn sec" id="wb">Volver al menú de arranque</button></div>');$('wb').onclick=wBoot;W.note('El disco está vacío: aún no hay sistema. Escoge la <b>USB</b>.')}
+    else if(i===2){W.show('<div style="padding:30px;font:17px/1.6 var(--mono);color:#ddd">&gt;&gt;Start PXE over IPv4.<br>  Station IP address is 192.168.1.57<br>  PXE-E18: Server response timeout.<br><br><button class="wbtn sec" id="wb">Volver</button></div>');$('wb').onclick=wBoot;W.note('PXE necesita un servidor de instalación en la red (WDS). Aquí no hay: usa la <b>USB</b>.')}
+    else if(i===3){W.note('Para esta práctica no hace falta cambiar nada en el BIOS. Escoge la USB.')}
+    else wLoad()},'TESI-2108 UEFI · Presionaste F12')}
+function wLoad(){W.note('El equipo arranca desde la USB y carga el instalador.');var s=W.show('<div class="wlogo"><i></i><i></i><i></i><i></i></div><div class="spin"></div>','wblack');W.later(wLang,3500)}
+function wdlg(inner,acts,cls){var s=W.show('<div class="wdlg">'+inner+'<div class="acts">'+acts+'</div></div>','wbg '+(cls||''));return s}
+function wLang(){W.note('Escoge idioma, formato de hora y moneda y la distribución del teclado. En Puerto Rico: <b>Latinoamericano</b> (o Español si el teclado tiene la Ç).');
+  wdlg('<h2>Seleccionar configuración de idioma</h2><span class="flab">Idioma que se va a instalar</span><select id="wl"><option>Español (México)</option><option>English (United States)</option><option>Español (España)</option></select><span class="flab">Formato de hora y moneda</span><select id="wt"><option>Español (Puerto Rico)</option><option>Español (México)</option><option>Inglés (Estados Unidos)</option></select>',
+   '<button id="wn">Siguiente</button>');$('wn').onclick=function(){WS.lang=$('wl').value;wKb()}}
+function wKb(){wdlg('<h2>Seleccionar configuración de teclado</h2><p>Selecciona la distribución del teclado o el método de entrada.</p><span class="flab">Teclado</span><select id="wk"><option>Latinoamericano</option><option>Español</option><option>Estados Unidos</option></select><span class="flab">Prueba el teclado</span><input type="text" placeholder="Escribe ñ, á, ¿, @" id="wkt">',
+  '<button class="sec" id="wp">Atrás</button><button id="wn">Siguiente</button>');$('wp').onclick=wLang;$('wn').onclick=function(){WS.kb=$('wk').value;wOpt()}}
+function wOpt(){W.note('<b>Instalar</b> = instalación nueva (limpia). <b>Reparar mi equipo</b> = herramientas de recuperación (instalación de reparación, Restaurar sistema, Símbolo del sistema).');
+  wdlg('<h2>Seleccionar opción de instalación</h2><div class="radio"><label><input type="radio" name="wo" value="i" checked> <span><b>Instalar Windows 11</b><br>Instalación limpia en este equipo.</span></label><label><input type="radio" name="wo" value="r"> <span><b>Reparar mi equipo</b><br>Abre las opciones de recuperación.</span></label></div><label style="display:flex;gap:8px;margin-top:14px;font-size:14px"><input type="checkbox" id="wc"> Acepto que se eliminará todo, incluidos archivos, aplicaciones y configuración.</label><div class="err" id="we"></div>',
+  '<button class="sec" id="wp">Atrás</button><button id="wn">Siguiente</button>');$('wp').onclick=wKb;
+  $('wn').onclick=function(){var r=document.querySelector('input[name=wo]:checked').value;if(r==='r'){wRepair();return}if(!$('wc').checked){$('we').textContent='Marca la casilla para confirmar: una instalación limpia borra todo.';return}wKey()}}
+function wRepair(){wdlg('<h2>Elegir una opción</h2><div class="radio"><label>🔧 <span><b>Reparación de inicio</b> · arregla problemas que impiden que Windows cargue</span></label><label>⏪ <span><b>Restaurar sistema</b> · vuelve a un punto de restauración</span></label><label>⌨️ <span><b>Símbolo del sistema</b> · bootrec, diskpart, sfc</span></label><label>📦 <span><b>Desinstalar actualizaciones</b></span></label></div>','<button class="sec" id="wp">Volver al instalador</button>');$('wp').onclick=wOpt;
+  W.note('Esto es lo que verías al <b>reparar</b>. Para esta práctica vuelve e instala.')}
+function wKey(){W.note('La clave de producto activa Windows. En un equipo que ya tuvo Windows 10/11 activado, se activa solo (licencia digital). Puedes escribir <b>No tengo clave</b>.');
+  wdlg('<h2>Clave de producto</h2><p>Escribe la clave de producto de 25 caracteres (XXXXX-XXXXX-XXXXX-XXXXX-XXXXX). Está en la caja, en un correo o en una etiqueta.</p><input type="text" id="wkey" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" style="margin-top:14px;text-transform:uppercase"><div class="err" id="we"></div><div class="tools2"><a id="wnok">No tengo clave de producto</a></div>',
+   '<button class="sec" id="wp">Atrás</button><button id="wn">Siguiente</button>');$('wp').onclick=wOpt;
+  $('wnok').onclick=function(){WS.key='';wImg()};$('wn').onclick=function(){var k=$('wkey').value.trim().toUpperCase();if(!/^([A-Z0-9]{5}-){4}[A-Z0-9]{5}$/.test(k)){$('we').textContent='La clave no tiene el formato correcto. O escoge «No tengo clave de producto».';return}WS.key=k;WS.ed='Windows 11 Pro';wLic()}}
+function wImg(){W.note('Escoge la edición para la que tienes licencia. En empresas y escuelas: <b>Pro</b> o <b>Educación</b> (permiten unirse a un dominio y BitLocker).');
+  wdlg('<h2>Seleccionar imagen</h2><p>Selecciona el sistema operativo que quieres instalar.</p><div class="lst" id="wim"><div class="h"><span>Sistema operativo</span><span>Arquitectura</span><span>Fecha</span><span></span></div>'+['Windows 11 Home','Windows 11 Educación','Windows 11 Pro','Windows 11 Pro para Workstations'].map(function(e,i){return '<div data-e="'+e+'" class="'+(i===2?'sel':'')+'"><span>'+e+'</span><span>x64</span><span>10/2025</span><span></span></div>'}).join('')+'</div>',
+   '<button class="sec" id="wp">Atrás</button><button id="wn">Siguiente</button>');$('wp').onclick=wKey;var ed='Windows 11 Pro';
+  [].forEach.call($('wim').querySelectorAll('[data-e]'),function(d){d.onclick=function(){[].forEach.call($('wim').querySelectorAll('[data-e]'),function(x){x.classList.remove('sel')});d.classList.add('sel');ed=d.dataset.e}});$('wn').onclick=function(){WS.ed=ed;wLic()}}
+function wLic(){W.note('Lee y acepta la licencia: sin aceptar no se puede seguir.');
+  wdlg('<h2>Avisos aplicables y términos de licencia</h2><div style="height:220px;overflow:auto;border:1px solid #ddd;padding:10px;font-size:13px;margin-top:10px;color:#444">TÉRMINOS DE LICENCIA DEL SOFTWARE DE MICROSOFT · WINDOWS 11<br><br>(Texto de ejemplo para la práctica.) Al aceptar estos términos, aceptas usar el software según la licencia adquirida. La activación vincula la licencia al hardware del equipo. Las actualizaciones se descargan automáticamente…</div>',
+   '<button class="sec" id="wp">Rechazar</button><button id="wn">Aceptar</button>');$('wp').onclick=function(){W.note('Si rechazas, el instalador no continúa. Pulsa <b>Aceptar</b>.')};$('wn').onclick=function(){WS.parts=[];WS.sel=0;wDisk()}}
+function wDisk(){W.note('Particiones (K.3): crea una partición en el espacio sin asignar. Windows añade solas las del sistema (<b>EFI</b> FAT32 y <b>MSR</b>). Selecciona la <b>Principal</b> y pulsa Siguiente. También puedes seleccionar el espacio sin asignar directamente.');
+  var used=WS.parts.reduce(function(a,p){return a+p.s},0),free=+(128-used).toFixed(1),rows=WS.parts.map(function(p,i){return {n:'Disco 0 Partición '+(i+1)+(p.name?': '+p.name:''),s:p.s,f:+(p.free===undefined?p.s:p.free).toFixed(1),t:p.t}});
+  if(free>0.1)rows.push({n:'Disco 0 Espacio sin asignar',s:free,f:free,t:'',un:1});
+  wdlg('<h2>Seleccionar la ubicación de instalación de Windows 11</h2><div class="lst" id="wdl"><div class="h"><span>Nombre</span><span>Tamaño total</span><span>Espacio disponible</span><span>Tipo</span></div>'+rows.map(function(r,i){return '<div data-i="'+i+'" class="'+(i===WS.sel?'sel':'')+'"><span>'+r.n+'</span><span>'+r.s+' GB</span><span>'+r.f+' GB</span><span>'+r.t+'</span></div>'}).join('')+'</div><div class="tools2"><a id="wcr">⊕ Crear partición</a><a id="wdel">✕ Eliminar partición</a><a id="wfmt">Formatear</a><a id="wdrv">Cargar controlador</a><a id="wref">Actualizar</a></div><div id="wsz"></div><div class="err" id="we"></div>',
+   '<button class="sec" id="wp">Atrás</button><button id="wn">Siguiente</button>');
+  [].forEach.call($('wdl').querySelectorAll('[data-i]'),function(d){d.onclick=function(){WS.sel=+d.dataset.i;wDisk()}});$('wp').onclick=wLic;
+  var cur=rows[WS.sel]||{};
+  $('wcr').onclick=function(){if(!cur.un){$('we').textContent='Selecciona el espacio sin asignar para crear una partición.';return}
+    $('wsz').innerHTML='<div style="display:flex;gap:10px;align-items:center;margin-top:8px;font-size:14px">Tamaño (MB): <input type="text" id="wmb" value="'+Math.round(free*1024)+'" style="width:140px"><button class="wbtn" id="wap">Aplicar</button></div>';
+    $('wap').onclick=function(){var mb=parseInt($('wmb').value,10);if(!(mb>0)){return}var gb=Math.min(free,mb/1024);
+      if(!WS.parts.length){var ok=window.confirm?true:true;WS.parts.push({s:0.1,name:'',t:'Sistema'},{s:0.016,name:'',t:'MSR (reservada)'});gb=Math.min(gb,free-0.12)}
+      WS.parts.push({s:+gb.toFixed(1),name:'',t:'Principal',free:+(gb-0.05).toFixed(1)});WS.sel=WS.parts.length-1;wDisk();
+      $('we').style.color='#0b5';$('we').textContent='Windows creó además particiones para los archivos del sistema (EFI de 100 MB y MSR de 16 MB).'}};
+  $('wdel').onclick=function(){if(cur.un||!WS.parts.length){$('we').textContent='Selecciona una partición para eliminarla.';return}WS.parts=[];WS.sel=0;wDisk();$('we').textContent='Particiones eliminadas: todo el disco quedó sin asignar.'};
+  $('wfmt').onclick=function(){if(cur.t!=='Principal'){$('we').textContent='Selecciona la partición Principal para formatearla (NTFS).';return}$('we').style.color='#0b5';$('we').textContent='Formateada en NTFS (formato rápido).'};
+  $('wdrv').onclick=function(){$('we').style.color='#333';$('we').textContent='Cargar controlador: se usa cuando el disco no aparece (RAID/Intel VMD o controladores de almacenamiento especiales). Aquí el disco ya se ve.'};
+  $('wref').onclick=wDisk;
+  $('wn').onclick=function(){if(cur.un){if(free<64){$('we').textContent='Espacio insuficiente: Windows 11 necesita al menos 64 GB.';return}WS.parts=[{s:0.1,t:'Sistema'},{s:0.016,t:'MSR (reservada)'},{s:+(free-0.12).toFixed(1),t:'Principal'}];WS.main=2;wReady();return}
+    if(cur.t!=='Principal'){$('we').textContent=cur.t?'No se puede instalar en la partición '+cur.t+'. Selecciona la Principal.':'Selecciona una ubicación.';return}if(cur.s<64){$('we').textContent='La partición tiene '+cur.s+' GB: Windows 11 necesita al menos 64 GB. Elimínala y créala más grande.';return}WS.main=WS.sel;wReady()}}
+function wReady(){W.note('Revisa el resumen. Desde aquí empieza a copiar archivos: no apagues el equipo.');
+  wdlg('<h2>Listo para instalar</h2><p>Resumen de tus selecciones:</p><ul style="font-size:15px;line-height:1.8;margin-top:10px;padding-left:20px"><li>Instalar '+WS.ed+'</li><li>Idioma: '+WS.lang+' · Teclado: '+WS.kb+'</li><li>Disco 0: partición Principal ('+WS.parts[WS.main].s+' GB, NTFS)</li><li>Se eliminará todo lo que había en la partición</li></ul>',
+   '<button class="sec" id="wp">Atrás</button><button id="wn">Instalar</button>');$('wp').onclick=wDisk;$('wn').onclick=wInstall}
+function wInstall(){W.note('El instalador copia la imagen (install.wim), instala características y actualizaciones. Usa «Acelerar esperas» si quieres.');
+  var s=wdlg('<h2>Instalando Windows 11</h2><p>El equipo se reiniciará varias veces. Esto puede tardar un rato.</p><div id="wst" style="margin-top:16px;font-size:15px;line-height:1.8"></div><div class="wprog"><b id="wpb"></b></div><div id="wpc" style="font-size:14px;margin-top:6px">0 %</div>','');
+  var steps=['Copiando archivos de Windows','Preparando archivos para la instalación','Instalando características','Instalando actualizaciones','Terminando'],p=0;
+  (function tick(){p+=2;$('wpb').style.width=p+'%';$('wpc').textContent=p+' %';var k=Math.min(4,Math.floor(p/20));$('wst').innerHTML=steps.map(function(t,i){return (i<k?'✓ ':i===k?'▶ ':'· ')+t}).join('<br>');if(p<100)W.later(tick,260);else W.later(wReboot,800)})()}
+function wReboot(){WS.parts.push({s:0.75,t:'Recuperación'});wdone('inst');W.note('Primer reinicio: Windows termina de preparar los dispositivos. Luego empieza la configuración inicial (<b>OOBE</b>).');
+  W.show('<div class="wlogo"><i></i><i></i><i></i><i></i></div><div class="spin"></div><div id="wrt">Preparando dispositivos 0 %</div>','wblack');var p=0;(function t(){p+=10;var e=$('wrt');if(!e)return;e.textContent=(p<60?'Preparando dispositivos ':'Preparando… ')+Math.min(p,100)+' %';if(p<100)W.later(t,400);else W.later(oRegion,600)})()}
+function ocard(icon,inner,acts){var s=W.show('<div class="ocard"><div class="art">'+icon+'</div><div class="bd">'+inner+'<div class="acts">'+acts+'</div></div></div>','oobe');return s}
+function olist(id,items,sel){return '<div class="ol" id="'+id+'">'+items.map(function(t){return '<div class="'+(t===sel?'sel':'')+'" data-v="'+esc(t)+'">'+t+'</div>'}).join('')+'</div>'}
+function opick(id,fn){[].forEach.call($(id).children,function(d){d.onclick=function(){[].forEach.call($(id).children,function(x){x.classList.remove('sel')});d.classList.add('sel');fn&&fn(d.dataset.v)}})}
+function oval(id){var s=$(id).querySelector('.sel');return s?s.dataset.v:''}
+function oRegion(){W.note('Configuración inicial (OOBE): país o región.');ocard('🌎','<h2>¿Es este el país o región correcto?</h2>'+olist('or',['Puerto Rico','Estados Unidos','México','España','República Dominicana'],'Puerto Rico'),'<button id="on">Sí</button>');opick('or');$('on').onclick=function(){WS.region=oval('or');oKb()}}
+function oKb(){ocard('⌨️','<h2>¿Es este el método de entrada o la distribución de teclado correctos?</h2><p>Si también usas otra distribución, puedes agregarla después.</p>'+olist('ok',['Latinoamericano','Español','Estados Unidos-Internacional'],WS.kb),'<button id="on">Sí</button>');opick('ok');
+  $('on').onclick=function(){ocard('⌨️','<h2>¿Quieres agregar una segunda distribución de teclado?</h2>','<button class="sec" id="oa">Agregar distribución</button><button id="on">Omitir</button>');$('on').onclick=oNet;$('oa').onclick=oNet}}
+function oNet(){W.note('La configuración necesita Internet para buscar actualizaciones y validar la cuenta. Conéctate por <b>cable</b> o Wi-Fi (contraseña del laboratorio: <b>a208lab</b>).');
+  ocard('📶','<h2>Vamos a conectarte a una red</h2><p>Necesitarás conexión a Internet para continuar configurando el dispositivo.</p>'+olist('onl',['🖧 Ethernet — cable (sin controlador detectado)','📶 TESI-A208 (protegida)','📶 ITPR-Invitados (abierta, con portal)'],'')+'<div id="opw"></div><div class="err" id="oe" style="color:#b00020;font-size:14px;margin-top:6px"></div>','<button id="on">Siguiente</button>');
+  opick('onl',function(v){$('oe').textContent='';$('opw').innerHTML=v.indexOf('TESI-A208')>=0?'<label>Contraseña de red<input type="password" id="owp"></label>':''});
+  $('on').onclick=function(){var v=oval('onl');if(!v){$('oe').textContent='Escoge una red.';return}if(v.indexOf('Ethernet')>=0){$('oe').textContent='El adaptador Ethernet aún no tiene controlador. Usa el Wi-Fi del salón (lo arreglarás luego en el Administrador de dispositivos).';return}
+    if(v.indexOf('Invitados')>=0){$('oe').textContent='Las redes con portal cautivo no funcionan en la configuración inicial. Usa TESI-A208.';return}if(($('owp')||{}).value!=='a208lab'){$('oe').textContent='Contraseña incorrecta. (a208lab)';return}
+    WS.net=true;ocard('🔄','<h2>Buscando actualizaciones…</h2><p>Esto puede tardar unos minutos.</p><div class="wprog" style="margin-top:30px"><b id="oup"></b></div>','');var p=0;(function t(){p+=20;var b=$('oup');if(!b)return;b.style.width=p+'%';if(p<100)W.later(t,400);else W.later(oName,400)})()}}
+function oName(){W.note('Nombre del dispositivo: máximo 15 caracteres, sin espacios ni símbolos. En el laboratorio usa un patrón, p. ej. <b>A208-PC07</b>.');
+  ocard('💻','<h2>Asigna un nombre a tu dispositivo</h2><p>Un nombre único ayuda a reconocerlo en la red.</p><input type="text" id="opc" maxlength="20" placeholder="A208-PC07" style="margin-top:14px"><div class="err" id="oe" style="color:#b00020;font-size:14px;margin-top:6px"></div>','<button class="sec" id="os">Omitir por ahora</button><button id="on">Siguiente</button>');
+  $('os').onclick=function(){WS.pc='DESKTOP-7H3K9QF';oHow()};$('on').onclick=function(){var v=$('opc').value.trim();if(!/^[A-Za-z0-9-]{1,15}$/.test(v)||/^\d+$/.test(v)){$('oe').textContent='Usa de 1 a 15 letras, números o guiones, sin espacios (no solo números).';return}WS.pc=v.toUpperCase();
+    ocard('🔄','<h2>El dispositivo se reiniciará</h2><p>Se aplica el nuevo nombre…</p>','');W.later(oHow,1500)}}
+function oHow(){W.note('Uso <b>personal</b>: inicias con cuenta Microsoft. Uso de <b>trabajo o escuela</b>: cuenta de la organización o, en Pro, «Unirse al dominio» crea una <b>cuenta local</b> (la usaremos en el laboratorio).');
+  ocard('🏫','<h2>¿Cómo quieres configurar este dispositivo?</h2><div class="radio" style="display:flex;flex-direction:column;gap:8px;margin-top:12px"><label style="border:1px solid #ddd;padding:10px;border-radius:6px"><input type="radio" name="oh" value="p" checked> Configurar para uso personal</label><label style="border:1px solid #ddd;padding:10px;border-radius:6px"><input type="radio" name="oh" value="w"> Configurar para el trabajo o la escuela</label></div>','<button id="on">Siguiente</button>');
+  $('on').onclick=function(){var v=document.querySelector('input[name=oh]:checked').value;if(v==='p')oMsa();else oWork()}}
+function oMsa(){ocard('👤','<h2>Agreguemos tu cuenta de Microsoft</h2><p>Correo electrónico, teléfono o Skype.</p><input type="text" id="oem" placeholder="estudiante@outlook.com" style="margin-top:12px"><div class="err" id="oe" style="color:#b00020;font-size:14px;margin-top:6px"></div>','<button class="sec" id="ob">Atrás</button><button id="on">Siguiente</button>');
+  W.note('En el salón no usaremos cuentas personales. Vuelve atrás y escoge <b>trabajo o escuela</b> para crear una cuenta local.');$('ob').onclick=oHow;$('on').onclick=function(){$('oe').textContent='Práctica: usa una cuenta local (Atrás → trabajo o escuela).'}}
+function oWork(){ocard('🏢','<h2>Iniciemos sesión con tu cuenta profesional o educativa</h2><input type="text" placeholder="usuario@itec.pr" style="margin-top:12px"><p style="margin-top:14px"><a id="odom" style="color:#0067C0;cursor:pointer">Opciones de inicio de sesión › Unirse al dominio en su lugar</a></p>','<button class="sec" id="ob">Atrás</button><button id="on">Siguiente</button>');
+  $('ob').onclick=oHow;$('on').onclick=function(){W.note('No hay servidor de la escuela en esta práctica: usa <b>Unirse al dominio en su lugar</b>.')};$('odom').onclick=oLocal}
+function oLocal(){W.note('Cuenta local: nombre, contraseña y tres preguntas de seguridad. Esta cuenta será <b>administrador</b>; para el uso diario conviene crear otra <b>estándar</b> (K.8).');
+  ocard('🔑','<h2>¿Quién va a usar este dispositivo?</h2><label>Nombre<input type="text" id="oun" placeholder="Estudiante"></label><label>Contraseña<input type="password" id="opw1"></label><label>Confirmar contraseña<input type="password" id="opw2"></label><div class="err" id="oe" style="color:#b00020;font-size:14px;margin-top:6px"></div>','<button id="on">Siguiente</button>');
+  $('on').onclick=function(){var u=$('oun').value.trim(),a=$('opw1').value,b=$('opw2').value;if(!u){$('oe').textContent='Escribe un nombre.';return}if(a.length<4){$('oe').textContent='Usa una contraseña de al menos 4 caracteres.';return}if(a!==b){$('oe').textContent='Las contraseñas no coinciden.';return}WS.user=u;WS.pass=a;oQs()}}
+function oQs(){var Q=['¿Cuál era el nombre de tu primera mascota?','¿Cómo se llama la ciudad donde naciste?','¿Cuál era tu apodo de la infancia?'];
+  ocard('❓','<h2>Crea preguntas de seguridad para esta cuenta</h2>'+Q.map(function(q,i){return '<label>'+q+'<input type="text" class="oqa"></label>'}).join('')+'<div class="err" id="oe" style="color:#b00020;font-size:14px;margin-top:6px"></div>','<button id="on">Siguiente</button>');
+  $('on').onclick=function(){if([].some.call(document.querySelectorAll('.oqa'),function(i){return !i.value.trim()})){$('oe').textContent='Contesta las tres preguntas (sirven para recuperar la contraseña).';return}oPriv()}}
+function oPriv(){W.note('Privacidad: revisa cada opción. En equipos de la escuela se suele dejar solo lo necesario.');
+  var P=['Ubicación','Buscar mi dispositivo','Enviar datos de diagnóstico opcionales','Mejorar la entrada manuscrita y la escritura','Experiencias personalizadas','Permitir que las aplicaciones usen el id. de publicidad'];
+  ocard('🛡️','<h2>Elige la configuración de privacidad del dispositivo</h2><div style="margin-top:8px;max-height:270px;overflow:auto">'+P.map(function(p,i){return '<div class="tg">'+p+'<button aria-pressed="'+(i<2)+'" aria-label="'+p+'"></button></div>'}).join('')+'</div>','<button id="on">Aceptar</button>');
+  [].forEach.call(document.querySelectorAll('.tg button'),function(b){b.onclick=function(){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')}});
+  $('on').onclick=function(){W.show('<div style="font-size:44px;font-weight:300">Hola</div><div class="spin"></div><div style="font-size:16px;color:#aaa">Esto puede tardar varios minutos. No apagues el equipo.</div>','wblack');W.later(wDesk,3500)}}
+
+/* ----- escritorio de Windows ----- */
+var WAPPS={explorer:['📁','Explorador de archivos'],settings:['⚙️','Configuración'],devmgr:['🖥️','Administrador de dispositivos'],diskmgr:['💽','Administración de discos'],control:['🎛️','Panel de control'],cmd:['⬛','Terminal (Símbolo del sistema)'],notepad:['📝','Bloc de notas']};
+function wDesk(){W.note('¡Instalado! Completa las misiones de abajo: usa el menú Inicio ⊞, los íconos o la barra de tareas. Las ventanas se pueden arrastrar.');
+  var s=W.show('<div class="icons">'+['explorer','control','cmd'].map(function(a){return '<div class="dicon" data-app="'+a+'"><i>'+WAPPS[a][0]+'</i>'+WAPPS[a][1].split(' (')[0]+'</div>'}).join('')+'<div class="dicon"><i>🗑️</i>Papelera</div></div>'+
+   '<div class="startm" id="wsm"><input type="text" placeholder="🔍 Escribe aquí para buscar" style="border-radius:20px;padding:8px 14px"><div style="font-weight:600;margin-top:12px">Anclado</div><div class="pins">'+Object.keys(WAPPS).map(function(a){return '<div data-app="'+a+'"><i>'+WAPPS[a][0]+'</i>'+WAPPS[a][1].replace(' (Símbolo del sistema)','')+'</div>'}).join('')+'</div><div class="foot"><span>👤 '+esc(WS.user)+'</span><button id="woff" class="wbtn sec">⏻ Apagar</button></div></div>'+
+   '<div class="tbar"><button id="wst" title="Inicio">⊞</button>'+['explorer','settings','cmd','control'].map(function(a){return '<button data-app="'+a+'" title="'+WAPPS[a][1]+'">'+WAPPS[a][0]+'</button>'}).join('')+'<div class="tray">'+(WS.drv?'🖧':'📶')+' 🔊 &nbsp;8:42 a. m.<br>16/11/2026</div></div>','wdesk');
+  $('wst').onclick=function(e){e.stopPropagation();$('wsm').classList.toggle('on')};s.addEventListener('click',function(e){if(!e.target.closest('#wsm')&&e.target.id!=='wst')$('wsm').classList.remove('on')});
+  [].forEach.call(s.querySelectorAll('[data-app]'),function(d){d.onclick=function(){$('wsm').classList.remove('on');wOpen(d.dataset.app)}});
+  $('woff').onclick=function(){W.show('<div class="spin"></div><div>Apagando</div>','wblack');W.later(function(){W.show('<div style="color:#666;font:16px var(--mono)">La máquina virtual está apagada. <button class="wbtn" id="won">Encender</button></div>','wblack');$('won').onclick=function(){W.show('<div class="wlogo"><i></i><i></i><i></i><i></i></div><div class="spin"></div>','wblack');W.later(wDesk,2500)}},1500)}}
+function wOpen(app){var desk=W.root.querySelector('.wdesk');if(!desk)return;var ex=desk.querySelector('.awin[data-app="'+app+'"]');if(ex){ex.style.zIndex=++drag.z;return}
+  var n=desk.querySelectorAll('.awin').length,w=document.createElement('div');w.className='awin';w.dataset.app=app;var sz={cmd:[640,360],control:[620,380],explorer:[620,360],settings:[700,400],devmgr:[520,380],diskmgr:[680,330],notepad:[480,300]}[app];
+  w.style.cssText='left:'+(110+n*30)+'px;top:'+(30+n*24)+'px;width:'+sz[0]+'px;height:'+sz[1]+'px;z-index:'+(++drag.z);
+  w.innerHTML='<div class="tt"><span>'+WAPPS[app][0]+' '+WAPPS[app][1]+'</span><button aria-label="Cerrar">✕</button></div><div class="cnt"></div>';desk.appendChild(w);drag(w,w.querySelector('.tt'),desk);
+  w.querySelector('.tt button').onclick=function(){w.remove()};var c=w.querySelector('.cnt');({explorer:wExplorer,settings:wSettings,devmgr:wDevmgr,diskmgr:wDiskmgr,control:wControl,cmd:wCmd,notepad:function(c){c.innerHTML='<textarea style="width:100%;height:100%;border:0;padding:8px;font:14px Consolas,var(--mono)">Notas de la instalación:\n- Edición: '+esc(WS.ed)+'\n- Equipo: '+esc(WS.pc)+'\n</textarea>'}})[app](c)}
+function wExplorer(c){var used=21.4,tot=WS.parts[WS.main].s;c.innerHTML='<div class="side2"><div class="nav"><div>🏠 Inicio</div><div class="on">💻 Este equipo</div><div>📄 Documentos</div><div>⬇️ Descargas</div><div>🖼️ Imágenes</div></div><div class="bd"><h3>Este equipo</h3><div style="font-weight:600;margin-top:6px">Dispositivos y unidades</div>'+
+  '<div style="display:flex;gap:12px;align-items:center;margin-top:8px;padding:8px;border:1px solid #ddd;border-radius:6px;width:300px"><span style="font-size:34px">💽</span><div style="flex:1">Disco local (C:)<div style="height:12px;background:#e5e5e5;margin:4px 0"><div style="height:100%;width:'+(used/tot*100)+'%;background:#26a0da"></div></div><small>'+(tot-used).toFixed(1)+' GB disponibles de '+tot+' GB · NTFS</small></div></div>'+
+  '<div style="display:flex;gap:12px;align-items:center;margin-top:8px;padding:8px;border:1px solid #ddd;border-radius:6px;width:300px"><span style="font-size:34px">🔌</span><div>WIN11_ES (D:)<br><small>Memoria USB · 6.1 GB usados · FAT32/NTFS</small></div></div></div></div>'}
+function wSettings(c){var tab='sys';function d(){var b;
+  if(tab==='sys'){wdone('about');b='<h3>Sistema › Acerca de</h3><div class="kv"><span>Nombre del dispositivo</span><span><b>'+esc(WS.pc)+'</b></span><span>Procesador</span><span>Intel(R) Core(TM) i5-12400 2.50 GHz</span><span>RAM instalada</span><span>8.00 GB</span><span>Tipo de sistema</span><span>Sistema operativo de 64 bits, procesador x64</span></div><h3 style="margin-top:14px;font-size:16px">Especificaciones de Windows</h3><div class="kv"><span>Edición</span><span><b>'+esc(WS.ed)+'</b></span><span>Versión</span><span>24H2</span><span>Instalado el</span><span>16/11/2026</span><span>Activación</span><span>'+(WS.key||WS.act?'Windows está activado':'<span style="color:#b00020">Windows no está activado</span> <a id="wact" style="color:#0067C0;cursor:pointer">Activar</a>')+'</span></div>'}
+  else if(tab==='upd'){b='<h3>Windows Update</h3><div id="wu">'+(WS.upd===2?'✅ Estás al día<br><small>Última comprobación: hoy, 8:45 a. m.</small>':'Actualizaciones disponibles: '+(WS.upd?'instalando…':'<b>pulsa Buscar</b>'))+'</div><button class="wbtn" id="wub" style="margin-top:12px">'+(WS.upd===2?'Buscar actualizaciones':'Buscar actualizaciones')+'</button><div class="wprog"><b id="wup"></b></div>'}
+  else if(tab==='acc'){b='<h3>Cuentas › Tu información</h3><div class="kv"><span>Usuario</span><span><b>'+esc(WS.user)+'</b></span><span>Tipo</span><span>Cuenta local · Administrador</span></div><p style="margin-top:10px;font-size:13px;color:#555">Buena práctica (K.8): crea una cuenta <b>estándar</b> para el uso diario en Cuentas › Otros usuarios.</p>'}
+  else b='<h3>Privacidad y seguridad</h3><div class="kv"><span>Seguridad de Windows</span><span>✅ Antivirus y firewall activos</span><span>Cifrado</span><span>'+(WS.ed.indexOf('Home')>=0?'Cifrado del dispositivo':'BitLocker disponible')+'</span></div>';
+  c.innerHTML='<div class="side2"><div class="nav">'+[['sys','💻 Sistema'],['upd','🔄 Windows Update'],['acc','👤 Cuentas'],['sec','🛡️ Privacidad y seguridad']].map(function(t){return '<div data-t="'+t[0]+'" class="'+(t[0]===tab?'on':'')+'">'+t[1]+'</div>'}).join('')+'</div><div class="bd">'+b+'</div></div>';
+  [].forEach.call(c.querySelectorAll('[data-t]'),function(x){x.onclick=function(){tab=x.dataset.t;d()}});
+  var a=c.querySelector('#wact');if(a)a.onclick=function(){var k=window.prompt?null:null;WS.act=true;d()};
+  var u=c.querySelector('#wub');if(u)u.onclick=function(){if(WS.upd===1)return;WS.upd=1;$('wu').innerHTML='Descargando e instalando:<br>· Actualización acumulativa 2026-11 para Windows 11 24H2<br>· Inteligencia de seguridad de Microsoft Defender<br>· Intel – Net – controlador';var p=0;(function t(){p+=5;var bb=$('wup');if(!bb)return;bb.style.width=p+'%';if(p<100)W.later(t,180);else{WS.upd=2;wdone('upd');d()}})()}}d()}
+function wDevmgr(c){function d(){c.innerHTML='<div style="padding:10px"><div class="tree" id="wdt"><div>🖥️ '+esc(WS.pc)+'</div><div>&nbsp;&nbsp;▸ 🔊 Controladoras de sonido y video</div><div>&nbsp;&nbsp;▸ 💽 Unidades de disco</div><div>&nbsp;&nbsp;▸ 🖥️ Adaptadores de pantalla</div>'+
+  (WS.drv?'<div>&nbsp;&nbsp;▾ 🖧 Adaptadores de red</div><div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Intel(R) Ethernet Connection I219-V</div><div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Intel(R) Wi-Fi 6 AX201</div>':'<div>&nbsp;&nbsp;▾ 🖧 Adaptadores de red</div><div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Intel(R) Wi-Fi 6 AX201</div><div>&nbsp;&nbsp;▾ ❓ Otros dispositivos</div><div id="wbad" style="cursor:pointer">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;⚠️ Controladora Ethernet</div>')+'<div>&nbsp;&nbsp;▸ ⌨️ Teclados</div><div>&nbsp;&nbsp;▸ 🔌 Controladoras de bus serie universal</div></div><div id="wdm" style="margin-top:10px;font-size:13px"></div></div>';
+  var b=c.querySelector('#wbad');if(b)b.onclick=function(){b.classList.add('sel');$('wdm').innerHTML='<b>Controladora Ethernet</b>: no hay controladores instalados (código 28).<br><button class="wbtn" id="wdu" style="margin-top:8px">Actualizar controlador</button>';
+    $('wdu').onclick=function(){$('wdm').innerHTML='¿Cómo deseas buscar controladores?<br><button class="wbtn" id="wda" style="margin-top:6px">Buscar controladores automáticamente</button> <button class="wbtn sec" id="wdb">Examinar mi PC</button>';
+      $('wdb').onclick=function(){$('wdm').innerHTML+='<br>Usarías el controlador descargado del sitio del fabricante (.inf).'};
+      $('wda').onclick=function(){$('wdm').textContent='Buscando en Windows Update…';W.later(function(){WS.drv=true;wdone('drv');d();$('wdm').innerHTML='✅ Windows actualizó correctamente los controladores: Intel(R) Ethernet Connection I219-V.'},1500)}}}}d()}
+function wDiskmgr(c){wdone('disk');var P=WS.parts;c.innerHTML='<div class="dmg"><table style="width:100%;font-size:12.5px;border-collapse:collapse"><tr style="background:#eee"><td>Volumen</td><td>Diseño</td><td>Tipo</td><td>Sistema de archivos</td><td>Estado</td><td>Capacidad</td></tr><tr><td>(C:)</td><td>Simple</td><td>Básico</td><td>NTFS</td><td>Correcto (Arranque, Archivo de paginación)</td><td>'+P[WS.main].s+' GB</td></tr><tr><td>(Disco 0 partición 1)</td><td>Simple</td><td>Básico</td><td>FAT32</td><td>Correcto (Partición de sistema EFI)</td><td>100 MB</td></tr><tr><td>(Disco 0 partición 4)</td><td>Simple</td><td>Básico</td><td></td><td>Correcto (Partición de recuperación)</td><td>750 MB</td></tr></table>'+
+  '<div class="dk"><div><b>Disco 0</b><br>Básico<br>128.00 GB<br>En línea · GPT</div><div class="vols"><div style="width:14%">100 MB<br>EFI</div><div style="width:72%"><b>(C:)</b><br>'+P[WS.main].s+' GB NTFS<br>Correcto (Arranque…)</div><div style="width:14%">750 MB<br>Recuperación</div></div></div><p style="font-size:12px;color:#555;margin-top:8px">La partición MSR (16 MB) no se muestra aquí. Abre con <b>diskmgmt.msc</b>.</p></div>'}
+function wControl(c){wdone('cpl');var C=[['🛡️','Sistema y seguridad','Revisar el estado del equipo · Firewall de Windows Defender · Opciones de energía · Herramientas de Windows · Copias de seguridad'],['🌐','Redes e Internet','Centro de redes y recursos compartidos · Opciones de Internet'],['🔊','Hardware y sonido','Dispositivos e impresoras · Sonido · Opciones de energía · Administrador de dispositivos'],['📦','Programas','Desinstalar un programa · Activar o desactivar características de Windows'],['👥','Cuentas de usuario','Cambiar el tipo de cuenta · Control de cuentas de usuario (UAC)'],['🕒','Reloj y región','Fecha y hora · Formato de fecha, hora o número'],['♿','Accesibilidad','Centro de accesibilidad']];
+  c.innerHTML='<div style="padding:14px"><h3 style="font:600 18px Segoe UI,var(--sans);margin:0">Ajustar la configuración del equipo</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">'+C.map(function(x,i){return '<div data-i="'+i+'" style="display:flex;gap:10px;cursor:pointer;padding:6px;border-radius:4px"><span style="font-size:30px">'+x[0]+'</span><div><a style="color:#0067C0;font-size:15px">'+x[1]+'</a><div style="font-size:12px;color:#555" class="sub"></div></div></div>'}).join('')+'</div></div>';
+  [].forEach.call(c.querySelectorAll('[data-i]'),function(d){d.onclick=function(){d.querySelector('.sub').textContent=C[+d.dataset.i][2]}})}
+function wCmd(c){var hist=[];c.innerHTML='<div class="term2" id="wtm"><pre>Microsoft Windows [Versión 10.0.26100.2314]\n(c) Microsoft Corporation. Todos los derechos reservados.\n\nEscribe <b>ayuda</b> para ver los comandos de la práctica.\n\n</pre><div class="row"><span>C:\\Users\\'+esc(WS.user)+'&gt;</span><input id="wci" spellcheck="false" autocomplete="off" aria-label="Comando"></div></div>';
+  var tm=$('wtm'),inp=$('wci');tm.onclick=function(){inp.focus()};setTimeout(function(){inp.focus()},50);
+  function out(t){var p=document.createElement('pre');p.textContent=t;tm.insertBefore(p,tm.lastChild)}
+  inp.onkeydown=function(e){if(e.key!=='Enter')return;e.preventDefault();var v=inp.value.trim();inp.value='';out('C:\\Users\\'+WS.user+'>'+v);if(!v)return;var l=v.toLowerCase(),r=wcmd(l,v);if(r==='CLS'){[].slice.call(tm.querySelectorAll('pre')).forEach(function(p){p.remove()});return}out(r+'\n');tm.scrollTop=tm.scrollHeight};}
+function wcmd(l,v){var ok=function(k){WS.cmds[k]=1;if(Object.keys(WS.cmds).length>=3)wdone('cmd')};
+  if(l==='ayuda'||l==='help')return 'Comandos de la práctica:\n  winver · ver · hostname · whoami · systeminfo · ipconfig · ipconfig /all\n  ping 8.8.8.8 · tasklist · dir · chkdsk · sfc /scannow\n  DISM /Online /Cleanup-Image /RestoreHealth · diskpart · cls · shutdown /r /t 0';
+  if(l==='cls')return 'CLS';
+  if(l==='ver'||l==='winver'){ok('ver');return 'Microsoft Windows [Versión 10.0.26100.2314]\n'+WS.ed+' · versión 24H2'}
+  if(l==='hostname'){ok('host');return WS.pc}
+  if(l==='whoami'){ok('who');return WS.pc.toLowerCase()+'\\'+WS.user.toLowerCase()}
+  if(l==='systeminfo'){ok('si');return 'Nombre de host:            '+WS.pc+'\nNombre del sistema operativo: Microsoft '+WS.ed+'\nVersión del sistema operativo: 10.0.26100 N/D Compilación 26100\nFecha de instalación original: 16/11/2026\nFabricante del sistema:    TESI-2108 Virtual Platform\nTipo de sistema:           x64-based PC\nMemoria física total:      8,192 MB\nDominio:                   WORKGROUP\nTarjeta(s) de red:         '+(WS.drv?'2':'1')+' Tarjetas de interfaz de red instaladas.'}
+  if(l==='ipconfig'||l==='ipconfig /all'){ok('ip');return 'Configuración IP de Windows\n\nAdaptador de LAN inalámbrica Wi-Fi:\n   Dirección IPv4. . . . . . . : 192.168.20.57\n   Máscara de subred . . . . . : 255.255.255.0\n   Puerta de enlace predeterminada: 192.168.20.1\n\nAdaptador de Ethernet Ethernet:\n   '+(WS.drv?'Estado de los medios . . . : medios desconectados':'(sin controlador: no aparece)')+(l.indexOf('/all')>0?'\n\n   Dirección física (MAC). . . : 3C-52-82-1A-7F-09\n   DHCP habilitado . . . . . . : sí\n   Servidores DNS. . . . . . . : 192.168.20.1':'')}
+  if(l.indexOf('ping')===0){ok('ping');return 'Haciendo ping a 8.8.8.8 con 32 bytes de datos:\nRespuesta desde 8.8.8.8: bytes=32 tiempo=18ms TTL=117\nRespuesta desde 8.8.8.8: bytes=32 tiempo=17ms TTL=117\nRespuesta desde 8.8.8.8: bytes=32 tiempo=19ms TTL=117\nRespuesta desde 8.8.8.8: bytes=32 tiempo=18ms TTL=117\n    Paquetes: enviados = 4, recibidos = 4, perdidos = 0 (0% perdidos)'}
+  if(l==='tasklist'){ok('task');return 'Nombre de imagen     PID  Uso de memoria\n==================== ===== ==============\nSystem                  4      144 KB\nsvchost.exe          1012   24,108 KB\nexplorer.exe         5520  118,400 KB\nMsMpEng.exe          3304  210,552 KB\ncmd.exe              7712    5,020 KB'}
+  if(l==='dir'){ok('dir');return ' El volumen de la unidad C no tiene etiqueta.\n Directorio de C:\\Users\\'+WS.user+'\n\n16/11/2026  08:42    <DIR>          Desktop\n16/11/2026  08:42    <DIR>          Documents\n16/11/2026  08:42    <DIR>          Downloads\n               0 archivos              0 bytes'}
+  if(l.indexOf('chkdsk')===0){ok('chk');return 'El tipo del sistema de archivos es NTFS.\nFase 1: examinando la estructura básica del sistema de archivos…\nFase 2: examinando la vinculación de nombres de archivos…\nFase 3: examinando descriptores de seguridad…\nWindows ha examinado el sistema de archivos sin encontrar problemas.\nNo se requieren más acciones.'}
+  if(l==='sfc /scannow')return 'Se requieren privilegios de administrador: abre la Terminal como administrador\n(clic derecho › Ejecutar como administrador).\n\n(Simulado como administrador) Comprobación 100 % completada.\nProtección de recursos de Windows no encontró ninguna infracción de integridad.';
+  if(l.indexOf('dism')===0){ok('dism');return 'Herramienta Administración y mantenimiento de imágenes de implementación\n[==========================100.0%==========================]\nLa operación de restauración se completó correctamente.'}
+  if(l==='diskpart'){ok('dp');return 'DISKPART> list disk\n\n  Núm Disco  Estado      Tamaño   Disp     Din  GPT\n  --------  ----------  -------  -------  ---  ---\n  Disco 0    En línea      128 GB      0 B        *\n  Disco 1    En línea       14 GB      0 B\n\nDISKPART> exit\n(diskpart borra discos con «clean»: úsalo con mucho cuidado)'}
+  if(l.indexOf('shutdown')===0)return 'Se programó el reinicio. (En la práctica no reiniciamos la VM: usa el menú Inicio › Apagar.)';
+  return "'"+v+"' no se reconoce como un comando interno o externo,\nprograma o archivo por lotes ejecutable. Escribe ayuda."}
+$('w-reset').onclick=wreset;
+
+/* ===================== UBUNTU ===================== */
+var U=mkVM($('uvm'),$('u-fast'),$('u-help')),US,UMIS=[['inst','Instalar Ubuntu'],['update','sudo apt update'],['upgrade','sudo apt upgrade'],['install','Instalar un programa con apt'],['info','Ver discos o memoria (lsblk, df -h, free -h)'],['ufw','Activar el firewall (ufw)'],['user','Crear un usuario (adduser)'],['about','Ver Configuración › Acerca de']];
+function ureset(){U.clear();US={lang:'Español',kb:'Español (Latinoamérica)',net:'cable',third:true,codecs:false,apps:'pred',disk:'',parts:[],name:'',host:'',user:'',pass:'',tz:'America/Puerto_Rico',done:{},updated:false,upgraded:false,pk:{},ufw:false,users:[],sudoOk:false,home:{Documentos:1,Descargas:1,Imágenes:1,Música:1,Vídeos:1,Escritorio:1,Plantillas:1,Público:1},cwd:'~',hist:[]};missions($('umis'),UMIS,US.done);uBoot()}
+function udone(k){if(US.done[k])return;US.done[k]=1;missions($('umis'),UMIS,US.done)}
+function uBoot(){U.note('Arranca desde la USB de Ubuntu con el menú de arranque (F12).');
+  fwMenu(U,['ubuntu (Disco 0) – vacío','UEFI: USB SanDisk Cruzer (Ubuntu 24.04.1 LTS amd64)','UEFI: Red PXE IPv4'],function(i){if(i!==1){U.show('<div style="padding:30px;font:18px var(--mono);color:#ddd">'+(i===0?'No se encontró un dispositivo de arranque.':'PXE-E18: Server response timeout.')+'<br><br><button class="ubtn sec" id="ub">Volver</button></div>');$('ub').onclick=uBoot;return}uGrub()},'TESI-2108 UEFI · Presionaste F12')}
+function uGrub(){U.note('<b>GRUB</b> es el cargador de arranque de Linux. Escoge «Try or Install Ubuntu». «Test memory» prueba la RAM.');var t=30,sel=0;
+  function d(){var s=U.show('<div style="text-align:center;font-weight:700">GNU GRUB  version 2.12</div><div class="box">'+['*Try or Install Ubuntu','Ubuntu (safe graphics)','OEM install (for manufacturers)','Test memory'].map(function(o,i){return '<div class="opt'+(i===sel?' sel':'')+'" data-i="'+i+'">'+o+'</div>'}).join('')+'</div><div style="margin-top:14px;font-size:15px">Use las teclas ↑ y ↓ para seleccionar. Enter para arrancar. La entrada seleccionada arrancará en '+t+' s.</div>','grub');
+    [].forEach.call(s.querySelectorAll('.opt'),function(o){o.onclick=function(){U.clear();var i=+o.dataset.i;if(i===3){U.show('<div style="padding:30px;font:16px/1.6 var(--mono);color:#7cf">Memtest86+ v7.00 · Pass 1 · Test 3 [Moving inversions]… 0 errores<br><br><button class="ubtn sec" id="ub">Volver al GRUB</button></div>');$('ub').onclick=uGrub;return}uSplash()}})}
+  d();(function tk(){U.later(function(){t--;if(!U.root.querySelector('.grub'))return;if(t<=25){uSplash();return}d();tk()},1000)})()}
+function uSplash(){U.clear();U.note('Ubuntu arranca en modo «en vivo» desde la USB y abre el instalador.');U.show('<div class="ucirc"></div><div>ubuntu</div><div class="udots"><i></i><i></i><i></i><i></i><i></i></div>','usplash');U.later(uLang,3500)}
+var USTEPS=['Idioma','Accesibilidad','Teclado','Internet','Probar o instalar','Tipo','Aplicaciones','Optimizar','Disco','Cuenta','Zona horaria','Revisar'];
+function uwin(step,inner,next,back,nextTxt){var s=U.show('<div class="uwin"><div class="hd">Instalar Ubuntu 24.04.1 LTS</div><div class="bd">'+inner+'</div><div class="ft"><button class="ubtn sec" id="ubk">Atrás</button><div class="dots">'+USTEPS.map(function(x,i){return '<i class="'+(i===step?'on':'')+'"></i>'}).join('')+'</div><button class="ubtn" id="unx">'+(nextTxt||'Siguiente')+'</button></div></div>','ubg');
+  if(back)$('ubk').onclick=back;else $('ubk').style.visibility='hidden';$('unx').onclick=next;return s}
+function ulist(id,items,sel){return '<div class="ulist" id="'+id+'">'+items.map(function(t){return '<div class="'+(t===sel?'sel':'')+'" data-v="'+esc(t)+'">'+t+'</div>'}).join('')+'</div>'}
+function upick(id){[].forEach.call($(id).children,function(d){d.onclick=function(){[].forEach.call($(id).children,function(x){x.classList.remove('sel')});d.classList.add('sel')}})}
+function uval(id){var s=$(id).querySelector('.sel');return s?s.dataset.v:''}
+function uradio(name,items,val){return '<div class="uopt">'+items.map(function(it){return '<label><input type="radio" name="'+name+'" value="'+it[0]+'"'+(it[0]===val?' checked':'')+'><span>'+it[1]+(it[2]?'<small>'+it[2]+'</small>':'')+'</span></label>'}).join('')+'</div>'}
+function urv(name){var r=document.querySelector('input[name='+name+']:checked');return r?r.value:''}
+function uLang(){U.note('Asistente de instalación de Ubuntu. Escoge el idioma.');uwin(0,'<h2>Bienvenido a Ubuntu</h2><p>Seleccione su idioma.</p>'+ulist('ula',['English','Español','Français','Português','Deutsch'],US.lang),function(){US.lang=uval('ula');uAcc()});upick('ula')}
+function uAcc(){uwin(1,'<h2>Accesibilidad en Ubuntu</h2><p>Opciones para ver, oír, escribir y usar el puntero. Puede cambiarlas después en Configuración.</p><div class="uopt"><label><input type="checkbox"> Alto contraste</label><label><input type="checkbox"> Texto grande</label><label><input type="checkbox"> Lector de pantalla</label></div>',uKb,uLang)}
+function uKb(){U.note('Distribución del teclado: escribe en la caja para probar la ñ y los acentos.');uwin(2,'<h2>Distribución del teclado</h2>'+ulist('ukb',['Español (Latinoamérica)','Español','Inglés (EE. UU.)','Inglés (EE. UU., internacional con teclas muertas)'],US.kb)+'<input type="text" placeholder="Escriba aquí para probar el teclado" style="margin-top:10px">',function(){US.kb=uval('ukb');uNet()},uAcc);upick('ukb')}
+function uNet(){U.note('Con Internet, el instalador puede descargar actualizaciones y controladores durante la instalación.');uwin(3,'<h2>Conectar a Internet</h2>'+uradio('un',[['cable','Usar una conexión cableada','Conectado: Ethernet (enp0s3)'],['wifi','Conectarse a una red Wi-Fi'],['none','No quiero conectarme a Internet ahora mismo']],US.net),function(){US.net=urv('un');uTry()},uKb)}
+function uTry(){U.note('<b>Probar Ubuntu</b> abre el escritorio sin tocar el disco (sesión en vivo). Para instalar: <b>Instalar Ubuntu</b>.');uwin(4,'<h2>¿Qué desea hacer con Ubuntu?</h2>'+uradio('ut',[['inst','Instalar Ubuntu'],['try','Probar Ubuntu','Puede cerrar el asistente y volver a abrirlo con el ícono del escritorio.']],'inst'),function(){if(urv('ut')==='try'){U.note('En una sesión en vivo puedes probar todo; los cambios se pierden al reiniciar. Elige <b>Instalar Ubuntu</b> para seguir la práctica.');return}uType()},uNet)}
+function uType(){U.note('<b>Automatizada</b> usa un archivo autoinstall.yaml: es la <b>instalación desatendida</b> de Linux (K.2).');uwin(5,'<h2>¿Cómo desea instalar Ubuntu?</h2>'+uradio('uy',[['inter','Instalación interactiva','Escoja las opciones paso a paso.'],['auto','Instalación automatizada','Use un archivo autoinstall.yaml desde una dirección web (desatendida).']],'inter'),function(){if(urv('uy')==='auto'){U.note('Sin un servidor con autoinstall.yaml no podemos seguir por aquí. Escoge <b>interactiva</b>.');return}uApps()},uTry)}
+function uApps(){uwin(6,'<h2>Aplicaciones</h2><p>¿Con qué aplicaciones desea empezar?</p>'+uradio('ua',[['pred','Selección predeterminada','Solo lo esencial: navegador y utilidades básicas.'],['ext','Selección extendida','Herramientas de oficina y otras utilidades. Ideal para uso sin conexión.']],US.apps),function(){US.apps=urv('ua');uOpt()},uType)}
+function uOpt(){U.note('Software de terceros: controladores privativos (NVIDIA, Wi-Fi) y códecs multimedia (MP3, MP4). Recomendado en equipos reales.');uwin(7,'<h2>Optimice su equipo</h2><div class="uopt"><label><input type="checkbox" id="u3"'+(US.third?' checked':'')+'><span>Instalar software de terceros para gráficos y hardware Wi-Fi<small>Algunos controladores son privativos.</small></span></label><label><input type="checkbox" id="uc"'+(US.codecs?' checked':'')+'><span>Descargar e instalar soporte para formatos multimedia adicionales</span></label></div>',function(){US.third=$('u3').checked;US.codecs=$('uc').checked;uDisk()},uApps)}
+function uDisk(){U.note('<b>Borrar disco</b> crea las particiones solas. <b>Instalación manual</b> (recomendada para practicar K.3): tú creas la partición EFI y la raíz /.');uwin(8,'<h2>¿Cómo desea instalar Ubuntu?</h2>'+uradio('ud',[['erase','Borrar el disco e instalar Ubuntu','Aviso: borra todo en /dev/sda (64.0 GB). Opciones avanzadas: LVM, cifrado, ZFS.'],['manual','Instalación manual','Puede crear o cambiar el tamaño de las particiones usted mismo.']],US.disk||'manual'),function(){US.disk=urv('ud');if(US.disk==='erase'){US.parts=[{dev:'/dev/sda1',size:1,fs:'fat32',mp:'/boot/efi'},{dev:'/dev/sda2',size:63,fs:'ext4',mp:'/'}];uAcct()}else uManual()},uOpt)}
+function uManual(){U.note('Necesitas: <b>1)</b> partición EFI de ~1 GB en FAT32 montada en <b>/boot/efi</b> y <b>2)</b> partición <b>ext4</b> en <b>/</b>. Opcional: <b>/home</b> aparte o <b>swap</b> (Ubuntu ya usa un archivo de intercambio).');
+  var used=US.parts.reduce(function(a,p){return a+p.size},0),free=64-used;
+  uwin(8,'<h2>Instalación manual</h2><table class="ptab"><tr><th>Dispositivo</th><th>Tipo</th><th>Punto de montaje</th><th>Tamaño</th><th>Formatear</th></tr><tr><td colspan="5"><b>/dev/sda</b> · VBOX HARDDISK · GPT</td></tr>'+US.parts.map(function(p,i){return '<tr data-i="'+i+'"><td>'+p.dev+'</td><td>'+p.fs+'</td><td>'+p.mp+'</td><td>'+p.size+' GB</td><td>✓</td></tr>'}).join('')+(free>0?'<tr><td>espacio libre</td><td></td><td></td><td>'+free+' GB</td><td></td></tr>':'')+'</table>'+
+   '<div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap;font-size:13.5px"><b>Nueva partición:</b> Tamaño <input type="text" id="usz" value="'+(US.parts.length?free:1)+'" style="width:60px"> GB · Usar como <select id="ufs"><option value="fat32">FAT32 (EFI)</option><option value="ext4"'+(US.parts.length?' selected':'')+'>ext4</option><option value="swap">área de intercambio</option></select> · Montar en <select id="ump"><option>/boot/efi</option><option'+(US.parts.length?' selected':'')+'>/</option><option>/home</option><option>(ninguno)</option></select> <button class="ubtn" id="uadd">+ Añadir</button> <button class="ubtn sec" id="udel">Borrar todo</button></div><div style="font-size:13px;margin-top:6px">Dispositivo para el cargador de arranque: <b>/dev/sda</b></div><div id="uer" style="color:#c00;font-size:13.5px;margin-top:6px;min-height:18px"></div>',
+   function(){var efi=US.parts.some(function(p){return p.mp==='/boot/efi'&&p.fs==='fat32'}),root=US.parts.some(function(p){return p.mp==='/'&&p.fs==='ext4'});
+     if(!efi){$('uer').textContent='Falta la partición EFI (FAT32 en /boot/efi): sin ella el equipo UEFI no puede arrancar.';return}if(!root){$('uer').textContent='Falta la partición raíz: ext4 montada en /.';return}uAcct()},uDisk);
+  $('uadd').onclick=function(){var sz=parseFloat($('usz').value),fs=$('ufs').value,mp=$('ump').value;if(!(sz>0)||sz>free+0.001){$('uer').textContent='Tamaño no válido. Libre: '+free+' GB.';return}
+    if(fs==='swap')mp='(ninguno)';if(fs==='fat32'&&mp!=='/boot/efi'){$('uer').textContent='La partición FAT32 de esta práctica es la EFI: móntala en /boot/efi.';return}if(fs==='ext4'&&mp==='/boot/efi'){$('uer').textContent='/boot/efi debe ser FAT32.';return}
+    if(mp!=='(ninguno)'&&US.parts.some(function(p){return p.mp===mp})){$('uer').textContent='Ya hay una partición montada en '+mp+'.';return}
+    if(fs==='fat32'&&sz>2){$('uer').textContent='La EFI solo necesita ~1 GB.';return}if(mp==='/'&&sz<25){$('uer').textContent='Ubuntu necesita al menos 25 GB en /.';return}
+    US.parts.push({dev:'/dev/sda'+(US.parts.length+1),size:sz,fs:fs,mp:mp});uManual()};
+  $('udel').onclick=function(){US.parts=[];uManual()};
+  $('ufs').onchange=function(){if($('ufs').value==='fat32'){$('ump').value='/boot/efi';$('usz').value=1}else if($('ufs').value==='swap')$('ump').value='(ninguno)'}}
+function uAcct(){U.note('Cuenta: el usuario va en minúsculas y sin espacios. La contraseña también es la de <b>sudo</b> (administrador). ¡Anótala!');
+  uwin(9,'<h2>Crear su cuenta</h2><div class="ufrm"><span>Su nombre</span><input type="text" id="un1" value="'+esc(US.name)+'"><span>Nombre de su equipo</span><input type="text" id="un2" value="'+esc(US.host)+'" placeholder="a208-pc07"><span>Su nombre de usuario</span><input type="text" id="un3" value="'+esc(US.user)+'"><span>Contraseña</span><input type="password" id="un4"><span>Confirmar contraseña</span><input type="password" id="un5"></div><div class="uopt" style="margin-top:8px"><label><input type="radio" checked> Solicitar mi contraseña para iniciar sesión</label></div><div id="uer" style="color:#c00;font-size:13.5px;min-height:18px"></div>',
+   function(){var n=$('un1').value.trim(),h=$('un2').value.trim(),u=$('un3').value.trim(),a=$('un4').value,b=$('un5').value;
+     if(!n){$('uer').textContent='Escriba su nombre.';return}if(!/^[a-z0-9-]{1,63}$/.test(h)){$('uer').textContent='Nombre del equipo: minúsculas, números y guiones (p. ej. a208-pc07).';return}
+     if(!/^[a-z][a-z0-9_-]{0,31}$/.test(u)){$('uer').textContent='Usuario: empieza con letra, solo minúsculas, números, - o _ (sin espacios).';return}if(a.length<4){$('uer').textContent='Contraseña muy corta.';return}if(a!==b){$('uer').textContent='Las contraseñas no coinciden.';return}
+     US.name=n;US.host=h;US.user=u;US.pass=a;uTz()},function(){US.disk==='manual'?uManual():uDisk()});
+  $('un1').oninput=function(){var v=$('un1').value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(' ')[0].replace(/[^a-z0-9]/g,'');$('un3').value=v;if(!$('un2').dataset.t)$('un2').value=v?v+'-pc':''};$('un2').oninput=function(){$('un2').dataset.t=1}}
+function uTz(){uwin(10,'<h2>Seleccione su zona horaria</h2><p>Ubicación: Puerto Rico (AST, UTC−4, sin horario de verano).</p>'+ulist('utz',['America/Puerto_Rico','America/New_York','America/Santo_Domingo','America/Mexico_City','Europe/Madrid'],US.tz),function(){US.tz=uval('utz');uReview()},uAcct);upick('utz')}
+function uReview(){U.note('Revisa antes de instalar: aquí se ven las particiones que se <b>formatearán</b>.');
+  uwin(11,'<h2>Revise sus opciones</h2><div class="ufrm" style="grid-template-columns:220px 1fr;font-size:14px"><span>Disco</span><span>/dev/sda · 64 GB</span><span>Instalación</span><span>'+(US.disk==='erase'?'Borrar el disco':'Manual')+' · Aplicaciones '+(US.apps==='ext'?'extendidas':'predeterminadas')+(US.third?' · software de terceros':'')+'</span><span>Usuario / equipo</span><span>'+esc(US.user)+' @ '+esc(US.host)+'</span><span>Zona horaria</span><span>'+US.tz+'</span></div><p style="margin-top:10px"><b>Se formatearán:</b><br>'+US.parts.map(function(p){return p.dev+' como '+p.fs+(p.mp!=='(ninguno)'?' para '+p.mp:'')}).join('<br>')+'</p>',uInstall,uTz,'Instalar')}
+function uInstall(){U.note('Copia los archivos, instala GRUB en /dev/sda y configura el sistema. Pulsa «Detalles» para ver el registro.');
+  var cap=['Le damos la bienvenida a Ubuntu: rápido, libre y seguro.','Navegue con Firefox, ya incluido.','Centro de aplicaciones: miles de programas gratuitos.','Actualizaciones de seguridad durante 5 años (LTS).','La terminal le da control total del sistema.'],log=['Configurando la partición '+US.parts[0].dev+'…','mkfs.vfat -F 32 '+US.parts[0].dev,'mkfs.ext4 '+(US.parts[1]||US.parts[0]).dev,'Copiando el sistema (squashfs)…','Instalando paquetes de idioma: '+US.lang,'Configurando usuario '+US.user,'Configurando zona horaria '+US.tz,US.third?'ubuntu-drivers: instalando controladores recomendados':'Sin software de terceros','grub-install --target=x86_64-efi /dev/sda','update-grub','Limpiando…'],p=0;
+  var s=U.show('<div class="uwin"><div class="hd">Instalar Ubuntu 24.04.1 LTS</div><div class="bd"><div class="uslides" id="usl"></div><div style="display:flex;justify-content:space-between;font-size:13px;margin-top:10px"><span id="ust">Instalando el sistema…</span><a id="udet" style="color:#E95420;cursor:pointer">Detalles ▾</a></div><div class="wprog"><b id="upb" style="background:#E95420"></b></div><div class="ulog" id="ulg" style="display:none"></div></div></div>','ubg');
+  $('udet').onclick=function(){var l=$('ulg');l.style.display=l.style.display==='none'?'block':'none'};
+  (function t(){p+=2;var b=$('upb');if(!b)return;b.style.width=p+'%';$('usl').textContent=cap[Math.min(4,Math.floor(p/20))];var k=Math.min(log.length,Math.floor(p/9));$('ulg').textContent=log.slice(0,k).join('\n');$('ust').textContent=log[Math.max(0,k-1)];if(p<100)U.later(t,240);else U.later(uDoneInst,400)})()}
+function uDoneInst(){udone('inst');U.note('Al reiniciar, <b>retira la USB</b> para que arranque desde el disco.');uwin(11,'<h2>Instalación completada</h2><p>Ubuntu 24.04.1 LTS está instalado y listo para usar. Reinicie para empezar a usarlo.</p><div style="font-size:90px;text-align:center;margin-top:20px">✅</div>',function(){
+  U.show('<div style="padding:40px;font:17px var(--mono);color:#ddd">Please remove the installation medium, then press ENTER:<br><br><button class="ubtn" id="uen">Retirar la USB y pulsar Enter</button></div>');$('uen').onclick=function(){U.show('<div class="ucirc"></div><div>ubuntu</div><div class="udots"><i></i><i></i><i></i><i></i><i></i></div>','usplash');U.later(uLogin,2500)}},null,'Reiniciar ahora')}
+function uLogin(){U.note('Pantalla de inicio de sesión (GDM): escribe la contraseña que creaste.');var s=U.show('<div style="position:absolute;top:10px;width:100%;text-align:center;font-weight:600">lun 16 nov  8:44</div><div class="av">'+esc(US.name.charAt(0).toUpperCase())+'</div><div style="font-size:20px">'+esc(US.name)+'</div><input type="password" id="ulp" placeholder="Contraseña" style="width:260px;border-radius:20px;padding:8px 14px"><div id="ule" style="color:#f88;font-size:14px;min-height:18px"></div>','gdm');
+  setTimeout(function(){var i=$('ulp');if(i)i.focus()},60);$('ulp').onkeydown=function(e){if(e.key!=='Enter')return;e.preventDefault();if($('ulp').value===US.pass)uDesk();else{$('ule').textContent='Lo siento, eso no funcionó. Inténtelo de nuevo.';$('ulp').value=''}}}
+
+/* ----- escritorio de Ubuntu ----- */
+var UAPPS={files:['📁','Archivos'],term:['🖳','Terminal'],settings:['⚙️','Configuración'],store:['🛍️','Centro de aplicaciones'],firefox:['🦊','Firefox']};
+function uDesk(){U.note('¡Bienvenido! Abre la <b>Terminal</b> 🖳 y completa las misiones. A la derecha de la terminal está la <b>lista de comandos</b>: haz clic en uno para escribirlo.');
+  var s=U.show('<div class="utop"><span>Actividades</span><span>lun 16 nov  8:45</span><span>🖧 🔊 🔋 ⏻</span></div><div class="udock">'+Object.keys(UAPPS).map(function(a){return '<button data-app="'+a+'" title="'+UAPPS[a][1]+'">'+UAPPS[a][0]+'</button>'}).join('')+'<button class="apps" title="Mostrar aplicaciones">⣿</button></div>','udesk');
+  [].forEach.call(s.querySelectorAll('.udock [data-app]'),function(b){b.onclick=function(){uOpen(b.dataset.app)}});U.later(function(){uOpen('term')},600)}
+function uOpen(app){var desk=U.root.querySelector('.udesk');if(!desk)return;var ex=desk.querySelector('.uawin[data-app="'+app+'"]');if(ex){ex.style.zIndex=++drag.z;return}
+  var n=desk.querySelectorAll('.uawin').length,w=document.createElement('div');w.className='uawin';w.dataset.app=app;var sz={term:[880,385],files:[600,340],settings:[640,380],store:[640,380],firefox:[600,320]}[app];
+  w.style.cssText='left:'+(app==='term'?80:100+n*30)+'px;top:'+(app==='term'?34:50+n*24)+'px;width:'+sz[0]+'px;height:'+sz[1]+'px;z-index:'+(++drag.z);
+  w.innerHTML='<div class="tt">'+(app==='term'?esc(US.user)+'@'+esc(US.host)+': ~':UAPPS[app][1])+'<button aria-label="Cerrar">✕</button></div><div class="cnt"></div>';desk.appendChild(w);drag(w,w.querySelector('.tt'),desk);
+  var db=desk.querySelector('.udock [data-app="'+app+'"]');if(db)db.classList.add('run');
+  w.querySelector('.tt button').onclick=function(){w.remove();if(db)db.classList.remove('run')};var c=w.querySelector('.cnt');({term:uTerm,files:uFiles,settings:uSettings,store:uStore,firefox:function(c){c.innerHTML='<div style="padding:30px;text-align:center"><div style="font-size:60px">🦊</div><h3>Firefox</h3><p>Navegador incluido en Ubuntu. (En la práctica no navegamos.)</p></div>'}})[app](c)}
+function uFiles(c){c.innerHTML='<div class="ufiles"><div class="nav"><div>🏠 Carpeta personal</div><div>🖥️ Escritorio</div><div>📄 Documentos</div><div>⬇️ Descargas</div><div>💽 Otras ubicaciones</div></div><div class="grid">'+Object.keys(US.home).map(function(f){return '<div><i>'+(US.home[f]===1?'📁':'📄')+'</i>'+esc(f)+'</div>'}).join('')+'</div></div>'}
+function uSettings(c){udone('about');c.innerHTML='<div class="side2"><div class="nav"><div>📶 Red</div><div>🔊 Sonido</div><div>👥 Usuarios</div><div class="on">ℹ️ Sistema › Acerca de</div></div><div class="bd"><h3>Acerca de</h3><div class="kv"><span>Nombre del dispositivo</span><span><b>'+esc(US.host)+'</b></span><span>Sistema operativo</span><span>Ubuntu 24.04.1 LTS (64 bits)</span><span>Memoria</span><span>4.0 GiB</span><span>Procesador</span><span>Intel® Core™ i5-12400 × 2</span><span>Disco</span><span>64.0 GB</span><span>Versión de GNOME</span><span>46</span><span>Sistema de ventanas</span><span>Wayland</span><span>Usuarios</span><span>'+[US.user].concat(US.users).map(esc).join(', ')+'</span></div><p style="font-size:13px;color:#555;margin-top:10px">Actualizaciones: '+(US.upgraded?'✅ al día':'⚠ hay actualizaciones pendientes (sudo apt update && sudo apt upgrade)')+'</p></div></div>'}
+var PKGS={vlc:'🎬 VLC · reproductor multimedia',gimp:'🎨 GIMP · editor de imágenes',htop:'📊 htop · monitor del sistema',neofetch:'🐧 neofetch · información del sistema',git:'🌿 git · control de versiones',curl:'🌐 curl · transferencias web',gparted:'💽 GParted · editor de particiones','openssh-server':'🔐 OpenSSH · acceso remoto','libreoffice':'📝 LibreOffice · oficina','net-tools':'🖧 net-tools · ifconfig'};
+function uStore(c){function d(){c.innerHTML='<div style="padding:10px 14px;font-weight:700">Centro de aplicaciones · Explorar</div><div class="appc">'+['vlc','gimp','libreoffice','gparted'].map(function(p){return '<div><i>'+PKGS[p].split(' ')[0]+'</i><span><b>'+PKGS[p].split(' · ')[0].slice(2)+'</b><br>'+PKGS[p].split(' · ')[1]+'</span><button class="ubtn'+(US.pk[p]?' sec':'')+'" data-p="'+p+'">'+(US.pk[p]?'Instalado':'Instalar')+'</button></div>'}).join('')+'</div><p style="padding:0 14px;font-size:12.5px;color:#555">Detrás de este botón se ejecuta lo mismo que <code>sudo apt install</code> (o un paquete Snap).</p>';
+  [].forEach.call(c.querySelectorAll('[data-p]'),function(b){b.onclick=function(){if(US.pk[b.dataset.p])return;var pw=window.prompt?null:null;b.textContent='Instalando…';U.later(function(){US.pk[b.dataset.p]=1;udone('install');d()},1500)}})}d()}
+var CHEAT=[['Actualizar el sistema',[['sudo apt update','Actualiza la lista de paquetes'],['sudo apt upgrade -y','Instala todas las actualizaciones'],['sudo apt full-upgrade','Actualiza y resuelve dependencias'],['sudo apt autoremove','Quita paquetes que ya no se usan']]],
+ ['Instalar y quitar programas',[['apt search vlc','Busca un programa'],['sudo apt install vlc','Instala un programa'],['sudo apt install htop neofetch git','Instala varios a la vez'],['sudo apt remove vlc','Desinstala un programa'],['apt list --installed','Lista lo instalado']]],
+ ['Información del sistema',[['lsb_release -a','Versión de Ubuntu'],['uname -a','Versión del núcleo (kernel)'],['hostnamectl','Nombre del equipo y SO'],['free -h','Memoria RAM'],['neofetch','Resumen (instálalo primero)'],['htop','Procesos (instálalo primero)']]],
+ ['Discos y particiones',[['lsblk','Discos y particiones'],['df -h','Espacio usado y libre'],['sudo fdisk -l','Tablas de particiones']]],
+ ['Red',[['ip a','Direcciones IP'],['ping -c 4 8.8.8.8','Prueba la conexión'],['hostname -I','Solo la IP']]],
+ ['Usuarios y permisos',[['whoami','Usuario actual'],['sudo adduser ana','Crea un usuario'],['sudo usermod -aG sudo ana','Le da permisos de administrador'],['groups','Tus grupos']]],
+ ['Seguridad',[['sudo ufw enable','Activa el firewall'],['sudo ufw status','Estado del firewall'],['sudo ufw allow ssh','Permite el acceso SSH']]],
+ ['Controladores y hora',[['ubuntu-drivers devices','Controladores recomendados'],['sudo ubuntu-drivers install','Instala los recomendados'],['timedatectl','Fecha, hora y zona']]],
+ ['Archivos',[['pwd','Carpeta actual'],['ls -l','Lista archivos'],['cd Documentos','Entra a una carpeta'],['mkdir practica','Crea una carpeta'],['touch notas.txt','Crea un archivo'],['clear','Limpia la pantalla']]],
+ ['Energía',[['sudo reboot','Reinicia'],['sudo poweroff','Apaga']]]];
+function uTerm(c){c.innerHTML='<div class="uterm"><div class="tx" id="utx"><pre>Bienvenido a Ubuntu 24.04.1 LTS (GNU/Linux 6.8.0-49-generic x86_64)\n\n * Documentación:  https://help.ubuntu.com\n\nEscriba <b>ayuda</b> o use la lista de la derecha (clic = escribir el comando).\n\n</pre><div class="row"><span id="ups"></span><input id="uti" spellcheck="false" autocomplete="off" aria-label="Comando"></div></div><div class="cs">'+CHEAT.map(function(g){return '<b>'+g[0]+'</b>'+g[1].map(function(x){return '<code data-c="'+esc(x[0])+'">$ '+esc(x[0])+'</code><span>'+x[1]+'</span>'}).join('')}).join('')+'</div></div>';
+  var tx=$('utx'),inp=$('uti'),hi=-1,pend=null;function ps(){$('ups').innerHTML=pend?esc(pend.prompt):'<span class="pr">'+esc(US.user)+'@'+esc(US.host)+'</span>:<span class="pb">'+esc(US.cwd)+'</span>$&nbsp;';inp.type=pend&&pend.secret?'password':'text'}ps();
+  tx.onclick=function(){inp.focus()};setTimeout(function(){inp.focus()},50);
+  [].forEach.call(c.querySelectorAll('.cs code'),function(k){k.onclick=function(){if(pend)return;inp.value=k.dataset.c;inp.focus()}});
+  function out(t,cls){var p=document.createElement('pre');if(cls)p.style.color=cls;p.textContent=t;tx.insertBefore(p,tx.lastChild);tx.scrollTop=tx.scrollHeight}
+  function slow(lines,done,ms){var i=0;inp.disabled=true;(function n(){if(i<lines.length){out(lines[i++]);U.later(n,ms||140)}else{inp.disabled=false;inp.focus();done&&done()}})()}
+  inp.onkeydown=function(e){if(e.key==='ArrowUp'&&!pend){e.preventDefault();if(US.hist.length){hi=hi<0?US.hist.length-1:Math.max(0,hi-1);inp.value=US.hist[hi]}return}
+    if(e.key==='ArrowDown'&&!pend){e.preventDefault();if(hi>=0){hi=Math.min(US.hist.length,hi+1);inp.value=US.hist[hi]||''}return}
+    if(e.key!=='Enter')return;e.preventDefault();var v=inp.value;inp.value='';hi=-1;
+    if(pend){var p=pend;pend=null;out(p.prompt+(p.secret?'':v));ps();p.fn(v);return}
+    out((US.user+'@'+US.host+':'+US.cwd+'$ ')+v);v=v.trim();if(!v)return;US.hist.push(v);run(v)};
+  function ask(prompt,secret,fn){pend={prompt:prompt,secret:secret,fn:fn};ps()}
+  function sudo(fn){if(US.sudoOk){fn();return}ask('[sudo] contraseña para '+US.user+': ',true,function(v){if(v===US.pass){US.sudoOk=true;fn()}else{out('Lo siento, vuelva a intentarlo.');sudo(fn)}})}
+  function run(v){var a=v.split(/\s+/),su=a[0]==='sudo',cmd=su?a.slice(1):a,c0=cmd[0],arg=cmd.slice(1).join(' ');
+    var need=function(){out('Para eso hacen falta permisos de administrador: escríbelo con sudo delante (sudo '+v+').','#fc8')};
+    if(!c0)return;
+    if(c0==='ayuda'||c0==='help'){out('Comandos disponibles en la práctica: los de la lista de la derecha.\nConsejos: ↑ repite comandos anteriores · sudo pide tu contraseña (no se ve al escribir).');return}
+    if(c0==='clear'){[].slice.call(tx.querySelectorAll('pre')).forEach(function(p){p.remove()});return}
+    if(c0==='history'){out(US.hist.map(function(h,i){return '  '+(i+1)+'  '+h}).join('\n'));return}
+    if(c0==='whoami'){out(su?'root':US.user);return}
+    if(c0==='pwd'){out(US.cwd==='~'?'/home/'+US.user:'/home/'+US.user+'/'+US.cwd.slice(2));return}
+    if(c0==='ls'){if(US.cwd!=='~'){out('');return}var ks=Object.keys(US.home);out(cmd[1]&&cmd[1].indexOf('l')>=0?'total '+ks.length*4+'\n'+ks.map(function(k){return (US.home[k]===1?'drwxr-xr-x':'-rw-rw-r--')+' 2 '+US.user+' '+US.user+' 4096 nov 16 08:45 '+k}).join('\n'):ks.join('  '));return}
+    if(c0==='cd'){if(!arg||arg==='~'||arg==='..'){US.cwd='~'}else if(US.home[arg]===1&&US.cwd==='~'){US.cwd='~/'+arg}else{out('bash: cd: '+arg+': No existe el archivo o el directorio');return}ps();return}
+    if(c0==='mkdir'){if(!arg){out('mkdir: falta un operando');return}US.home[arg]=1;out('');return}
+    if(c0==='touch'){if(!arg){out('touch: falta un operando');return}US.home[arg]=2;return}
+    if(c0==='lsb_release'){out('No LSB modules are available.\nDistributor ID:\tUbuntu\nDescription:\tUbuntu 24.04.1 LTS\nRelease:\t24.04\nCodename:\tnoble');return}
+    if(c0==='uname'){out(arg.indexOf('-a')>=0?'Linux '+US.host+' 6.8.0-49-generic #49-Ubuntu SMP PREEMPT_DYNAMIC x86_64 x86_64 x86_64 GNU/Linux':'Linux');return}
+    if(c0==='hostnamectl'){out(' Static hostname: '+US.host+'\n  Operating System: Ubuntu 24.04.1 LTS\n            Kernel: Linux 6.8.0-49-generic\n      Architecture: x86-64\n  Hardware Vendor: TESI-2108 Virtual Platform');return}
+    if(c0==='hostname'){out(arg==='-I'?'192.168.20.61':US.host);return}
+    if(c0==='free'){udone('info');out('               total        usado        libre  compartido   búf/caché   disponible\nMem:           3,8Gi        1,1Gi        1,6Gi        42Mi        1,3Gi        2,7Gi\nInter.:        3,8Gi           0B        3,8Gi');return}
+    if(c0==='df'){udone('info');var r=US.parts.filter(function(p){return p.mp==='/'})[0]||{size:63,dev:'/dev/sda2'};out('S.ficheros     Tamaño Usados  Disp Uso% Montado en\ntmpfs            392M   1,9M  390M   1% /run\n'+r.dev+'       '+(r.size-1)+'G   '+(US.apps==='ext'?'9,8':'6,1')+'G  '+(r.size-8)+'G  13% /\n'+US.parts.filter(function(p){return p.mp!=='/'}).map(function(p){return p.dev+'      '+(p.mp==='/boot/efi'?'1,1G   6,2M  1,1G   1% /boot/efi':p.size+'G   '+'0 '+p.size+'G 0% '+p.mp)}).join('\n'));return}
+    if(c0==='lsblk'){udone('info');out('NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS\nsda      8:0    0   64G  0 disk\n'+US.parts.map(function(p,i){return (i===US.parts.length-1?'└─':'├─')+p.dev.slice(5)+'   8:'+(i+1)+'    0 '+(p.size<10?'  ':' ')+p.size+'G  0 part '+(p.mp==='(ninguno)'?'[SWAP]':p.mp)}).join('\n')+'\nsr0     11:0    1 1024M  0 rom');return}
+    if(c0==='fdisk'){if(!su){need();return}sudo(function(){udone('info');out('Disco /dev/sda: 64 GiB, 68719476736 bytes, 134217728 sectores\nModelo de disco: VBOX HARDDISK\nTipo de etiqueta de disco: gpt\n\nDispositivo  Tamaño Tipo\n'+US.parts.map(function(p){return p.dev+'    '+p.size+'G '+(p.mp==='/boot/efi'?'Sistema EFI':p.fs==='swap'?'Linux swap':'Sistema de ficheros de Linux')}).join('\n'))});return}
+    if(c0==='ip'){out('1: lo: <LOOPBACK,UP> mtu 65536\n    inet 127.0.0.1/8 scope host lo\n2: enp0s3: <BROADCAST,MULTICAST,UP> mtu 1500\n    link/ether 08:00:27:5c:1e:a2\n    inet 192.168.20.61/24 brd 192.168.20.255 scope global dynamic enp0s3');return}
+    if(c0==='ping'){slow(['PING 8.8.8.8 (8.8.8.8) 56(84) bytes de datos.','64 bytes desde 8.8.8.8: icmp_seq=1 ttl=117 tiempo=18.2 ms','64 bytes desde 8.8.8.8: icmp_seq=2 ttl=117 tiempo=17.9 ms','64 bytes desde 8.8.8.8: icmp_seq=3 ttl=117 tiempo=18.4 ms','64 bytes desde 8.8.8.8: icmp_seq=4 ttl=117 tiempo=18.0 ms','','--- estadísticas ping 8.8.8.8 ---','4 paquetes transmitidos, 4 recibidos, 0% paquetes perdidos'],null,400);return}
+    if(c0==='timedatectl'){out('               Local time: lun 2026-11-16 08:46:12 AST\n                Time zone: '+US.tz+'\nSystem clock synchronized: yes\n              NTP service: active');return}
+    if(c0==='groups'){out(US.user+' adm cdrom sudo dip plugdev users lpadmin');return}
+    if(c0==='neofetch'){if(!US.pk.neofetch){out("No se ha encontrado la orden «neofetch», pero se puede instalar con:\nsudo apt install neofetch");return}out('            .-/+oossssoo+/-.          '+US.user+'@'+US.host+'\n        `:+ssssssssssssssssss+:`      --------------\n      -+ssssssssssssssssssyyssss+-    OS: Ubuntu 24.04.1 LTS x86_64\n    .ossssssssssssssssssdMMMNysssso.  Kernel: 6.8.0-49-generic\n   /ssssssssssshdmmNNmmyNMMMMhssssss/ Shell: bash 5.2.21\n  +ssssssssshmydMMMMMMMNddddyssssssss+ DE: GNOME 46\n /sssssssshNMMMyhhyyyyhmNMMMNhssssssss/ Memory: 1124MiB / 3891MiB\n.ssssssssdMMMNhsssssssssshNMMMdssssssss. Disk: '+(US.apps==='ext'?'9.8':'6.1')+'G / 63G');return}
+    if(c0==='htop'||c0==='top'){if(c0==='htop'&&!US.pk.htop){out("No se ha encontrado la orden «htop», pero se puede instalar con:\nsudo apt install htop");return}out('  CPU[||||         12.0%]   Tareas: 142, 1 en ejecución\n  Mem[||||||    1.10G/3.80G]   Carga media: 0.31 0.22 0.10\n\n  PID USUARIO   %CPU %MEM COMANDO\n 1432 '+US.user+'     4.0  9.8 gnome-shell\n 2210 '+US.user+'     1.3  1.2 gnome-terminal\n  812 root       0.3  0.4 systemd-journald\n(en un sistema real pulsa q para salir)');return}
+    if(c0==='git'&&!US.pk.git){out("No se ha encontrado la orden «git», pero se puede instalar con:\nsudo apt install git");return}
+    if(c0==='git'){out('git version 2.43.0');return}
+    if(c0==='vlc'){out(US.pk.vlc?'VLC media player 3.0.20 Vetinari (se abre la ventana del reproductor)':"No se ha encontrado la orden «vlc», pero se puede instalar con:\nsudo apt install vlc");return}
+    if(c0==='ubuntu-drivers'){if(cmd[1]==='install'||cmd[1]==='autoinstall'){if(!su){need();return}sudo(function(){slow(['Leyendo lista de paquetes... Hecho','Todos los controladores recomendados ya están instalados.'])});return}out('== /sys/devices/pci0000:00/0000:00:02.0 ==\nmodalias : pci:v00008086d00004692\nvendor   : Intel Corporation\ndriver   : (el controlador libre i915 ya está en uso) - distro free builtin');return}
+    if(c0==='apt'||c0==='apt-get'){var sub=cmd[1],pk=cmd.slice(2).filter(function(x){return x[0]!=='-'}),y=cmd.indexOf('-y')>=0;
+      if(sub==='search'){out(pk.length?Object.keys(PKGS).filter(function(k){return k.indexOf(pk[0])>=0||PKGS[k].toLowerCase().indexOf(pk[0])>=0}).map(function(k){return k+'/noble 1.0 amd64\n  '+PKGS[k].split(' · ')[1]}).join('\n')||'(sin resultados en la práctica)':'apt search NOMBRE');return}
+      if(sub==='list'){out('Listando... Hecho\n'+['bash','coreutils','firefox','gnome-shell','ubuntu-desktop'].concat(Object.keys(US.pk)).map(function(k){return k+'/noble,now amd64 [instalado]'}).join('\n'));return}
+      if(['update','upgrade','install','remove','full-upgrade','autoremove','dist-upgrade'].indexOf(sub)<0){out('apt 2.7.14 (amd64)\nUso: apt [opciones] orden\nÓrdenes: update, upgrade, install, remove, search, list, autoremove');return}
+      if(!su){out('E: No se pudo abrir el fichero de bloqueo /var/lib/dpkg/lock-frontend - open (13: Permiso denegado)\nE: No se pudo bloquear el directorio de administración (/var/lib/dpkg/), ¿es usted superusuario?','#f88');out('Pista: usa sudo delante.','#fc8');return}
+      sudo(function(){
+        if(sub==='update'){slow(['Obj:1 http://archive.ubuntu.com/ubuntu noble InRelease','Des:2 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]','Des:3 http://archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]','Descargados 3.284 kB en 2s (1.642 kB/s)','Leyendo lista de paquetes... Hecho','Creando árbol de dependencias... Hecho',(US.upgraded?'Todos los paquetes están actualizados.':'Se pueden actualizar 37 paquetes. Ejecute «apt list --upgradable» para verlos.')],function(){US.updated=true;udone('update')});return}
+        if(sub==='upgrade'||sub==='full-upgrade'||sub==='dist-upgrade'){if(!US.updated){slow(['Leyendo lista de paquetes... Hecho','0 actualizados, 0 nuevos se instalarán, 0 para eliminar.','(La lista está vieja: primero ejecuta sudo apt update)']);return}if(US.upgraded){out('0 actualizados, 0 nuevos se instalarán, 0 para eliminar y 0 no actualizados.');return}
+          var go=function(){slow(['Des:1 http://security.ubuntu.com noble-security/main amd64 linux-firmware [512 MB]','Des:2 http://archive.ubuntu.com noble-updates/main amd64 firefox …','Preparando para desempaquetar …','Configurando linux-image-6.8.0-49-generic …','Procesando disparadores para man-db …','37 actualizados, 0 nuevos se instalarán, 0 para eliminar.'],function(){US.upgraded=true;udone('upgrade')},180)};
+          slow(['Leyendo lista de paquetes... Hecho','Calculando la actualización... Hecho','Se actualizarán los siguientes paquetes:','  firefox linux-firmware linux-image-generic libc6 openssl ... (37)','Se necesita descargar 642 MB.'],function(){if(y)go();else ask('¿Desea continuar? [S/n] ',false,function(r){if(/^[sSyY]?$/.test(r))go();else out('Abortado.')})});return}
+        if(sub==='autoremove'){slow(['Leyendo lista de paquetes... Hecho','0 actualizados, 0 nuevos se instalarán, 2 para eliminar.','Eliminando linux-image-6.8.0-45-generic …']);return}
+        if(!pk.length){out('E: Debe especificar al menos un paquete.');return}
+        var bad=pk.filter(function(p){return !PKGS[p]});if(bad.length){out('E: No se ha podido localizar el paquete '+bad[0]+'\n(En la práctica: '+Object.keys(PKGS).join(', ')+')','#f88');return}
+        if(sub==='remove'){pk.forEach(function(p){delete US.pk[p]});slow(['Leyendo lista de paquetes... Hecho','Se ELIMINARÁN los siguientes paquetes: '+pk.join(' '),'Desinstalando '+pk.join(' ')+' …','Hecho.']);return}
+        if(!US.updated)out('(Consejo: ejecuta antes sudo apt update para tener la lista al día)','#fc8');
+        var gi=function(){slow(['Des:1 http://archive.ubuntu.com/ubuntu noble/universe amd64 '+pk.join(' ')].concat(pk.map(function(p){return 'Configurando '+p+' …'})).concat(['Procesando disparadores para desktop-file-utils …']),function(){pk.forEach(function(p){US.pk[p]=1});udone('install')},200)};
+        slow(['Leyendo lista de paquetes... Hecho','Creando árbol de dependencias... Hecho','Se instalarán los siguientes paquetes NUEVOS:','  '+pk.join(' '),'0 actualizados, '+pk.length+' nuevos se instalarán, 0 para eliminar.'],function(){if(y)gi();else ask('¿Desea continuar? [S/n] ',false,function(r){if(/^[sSyY]?$/.test(r))gi();else out('Abortado.')})})});return}
+    if(c0==='ufw'){if(!su){out('ERROR: Debe ejecutar este script como root','#f88');return}sudo(function(){var s=cmd[1];if(s==='enable'){US.ufw=true;udone('ufw');out('El cortafuegos está activo y habilitado en el arranque del sistema')}else if(s==='disable'){US.ufw=false;out('El cortafuegos está detenido y deshabilitado en el arranque del sistema')}else if(s==='status'){out('Estado: '+(US.ufw?'activo\n\nHasta                      Acción      Desde\n-----                      ------      -----\n'+(US.sshAllow?'22/tcp                     ALLOW       Anywhere':''):'inactivo'))}else if(s==='allow'){US.sshAllow=true;out('Reglas actualizadas\nReglas actualizadas (v6)')}else out('Uso: ufw enable|disable|status|allow PUERTO')});return}
+    if(c0==='adduser'||c0==='useradd'){if(!su){out('fatal: Solo root puede añadir un usuario o grupo al sistema.','#f88');return}var nu=cmd[1];if(!nu||!/^[a-z][a-z0-9_-]*$/.test(nu)){out('adduser: escribe un nombre de usuario en minúsculas, p. ej. sudo adduser ana');return}if(US.users.indexOf(nu)>=0||nu===US.user){out('fatal: El usuario «'+nu+'» ya existe.');return}
+      sudo(function(){out('info: Añadiendo el usuario «'+nu+'» …\ninfo: Creando el directorio personal «/home/'+nu+'» …');ask('Nueva contraseña: ',true,function(){ask('Vuelva a escribir la nueva contraseña: ',true,function(){out('passwd: contraseña actualizada correctamente\nCambiando la información de usuario para '+nu+'\n\tNombre completo []: (Enter)\n¿Es correcta la información? [S/n] s\ninfo: Añadiendo el usuario «'+nu+'» al grupo «users» …');US.users.push(nu);udone('user')})})});return}
+    if(c0==='usermod'){if(!su){need();return}sudo(function(){out(cmd.indexOf('-aG')>=0?'(Listo: '+(cmd[cmd.length-1])+' ahora está en el grupo '+cmd[cmd.indexOf('-aG')+1]+')':'usermod: opciones no válidas')});return}
+    if(c0==='reboot'||c0==='poweroff'||c0==='shutdown'){if(!su){need();return}sudo(function(){out('(En la práctica no apagamos la VM. En un equipo real se '+(c0==='reboot'?'reinicia':'apaga')+' ahora.)')});return}
+    if(c0==='cat'&&arg==='/etc/os-release'){out('PRETTY_NAME="Ubuntu 24.04.1 LTS"\nNAME="Ubuntu"\nVERSION_ID="24.04"\nVERSION="24.04.1 LTS (Noble Numbat)"\nID=ubuntu');return}
+    if(c0==='cat'){out(US.home[arg]===2?'':'cat: '+arg+': No existe el archivo o el directorio');return}
+    if(c0==='echo'){out(arg);return}
+    if(c0==='date'){out('lun 16 nov 2026 08:46:30 AST');return}
+    if(c0==='nano'){out('(nano es un editor de texto en la terminal: Ctrl+O guarda, Ctrl+X sale. No está simulado aquí.)');return}
+    if(su&&!c0){out('uso: sudo comando');return}
+    out(c0+': orden no encontrada'+(PKGS[c0]?'\nSe puede instalar con: sudo apt install '+c0:''))}}
+$('u-reset').onclick=ureset;
+
+/* iniciar cada VM al entrar a su lámina por primera vez */
+var started={};
+document.addEventListener('deck:slide',function(e){var t=e.detail.slide.dataset.title;if(t==='Emulador: Windows 11'&&!started.w){started.w=1;wreset()}if(t==='Emulador: Ubuntu'&&!started.u){started.u=1;ureset()}});
+
+/* ---------- lista de comandos (lámina) ---------- */
+$('cmdtbl').innerHTML=CHEAT.map(function(g){return '<div class="g"><b>'+g[0]+'</b>'+g[1].map(function(x){return '<div><code>'+esc(x[0])+'</code><span>'+x[1]+'</span></div>'}).join('')+'</div>'}).join('');
+$('cdl').onclick=function(){var t='TESI 2108 · Unidad K · Comandos de Linux (Ubuntu)\nProf. Eduardo O. De Jesús Arroyo · ITPR\n\n'+CHEAT.map(function(g){return '== '+g[0]+' ==\n'+g[1].map(function(x){return '  '+(x[0]+'                                        ').slice(0,38)+'# '+x[1]}).join('\n')}).join('\n\n')+'\n\nsudo = ejecutar como administrador (pide tu contraseña; no se ve al escribirla).\n';
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.download='TESI2108_Comandos_Linux.txt';document.body.appendChild(a);a.click();a.remove()};
+
+/* ---------- herramientas ---------- */
+var TOOLS=[['msinfo32','Información del sistema','Hardware, componentes y versión de Windows en un solo lugar.'],['devmgmt.msc','Administrador de dispositivos','Controladores; signos de advertencia ⚠ = falta controlador.'],['diskmgmt.msc','Administración de discos','Particiones, formato y letras de unidad.'],['services.msc','Servicios','Iniciar, detener o reiniciar servicios (p. ej. Cola de impresión).'],
+ ['eventvwr.msc','Visor de eventos','Registro de errores y avisos del sistema.'],['taskmgr','Administrador de tareas','Procesos, rendimiento, inicio de aplicaciones.'],['msconfig','Configuración del sistema','Arranque seguro (modo seguro) y diagnóstico.'],['control','Panel de control','Utilidades clásicas: programas, cuentas, energía, región.'],
+ ['cleanmgr','Liberador de espacio','Borra temporales y restos de actualizaciones.'],['dfrgui','Optimizar unidades','Desfragmenta HDD y aplica TRIM a SSD.'],['regedit','Editor del Registro','Configuración interna. ¡Cuidado! Respalda antes de tocar.'],['mstsc','Escritorio remoto','Conectarse a otra PC (Windows Pro).']];
+$('tools').innerHTML=TOOLS.map(function(t,i){return '<button data-i="'+i+'"><code>'+t[0]+'</code>'+t[1]+'</button>'}).join('');segs('tools','data-i',function(i){press($('tools'),'data-i',i);var t=TOOLS[+i];$('toolm').innerHTML='<b>'+t[1]+'</b> (<code>'+t[0]+'</code>): '+t[2]});
+
+/* ---------- virtualización ---------- */
+function vmr(){var g=+$('vmrange').value,h=16-g;$('vmbar2').innerHTML='<i style="width:'+(h/16*100)+'%;background:#0E7490">Anfitrión '+h+' GB</i><i style="width:'+(g/16*100)+'%;background:#E95420">VM '+g+' GB</i>';
+  $('vmm').textContent=g<4?'La VM tiene poca RAM: Windows 11 necesita 4 GB y Ubuntu recomienda 4 GB.':h<4?'El anfitrión se queda casi sin memoria: todo irá lento. Deja al menos 4 GB al anfitrión.':'Buen reparto: ambos sistemas tienen memoria suficiente.'}
+$('vmrange').oninput=vmr;vmr();
+
+/* ---------- diagnóstico ---------- */
+[['«Este equipo no puede ejecutar Windows 11»','Falta TPM 2.0, Secure Boot/UEFI o la CPU no está en la lista.','Activar PTT/fTPM y Secure Boot en el UEFI (Unidad J); verificar la CPU.'],
+ ['El instalador no muestra ningún disco','Falta el controlador de almacenamiento (RAID / Intel VMD).','«Cargar controlador» desde una USB con el controlador del fabricante, o cambiar SATA a AHCI antes de instalar.'],
+ ['La PC no arranca desde la USB','Orden de arranque, modo UEFI/CSM o USB mal creada.','Usar el menú de arranque; recrear la USB con la herramienta oficial; revisar Secure Boot.'],
+ ['«Windows no se puede instalar en este disco: el disco tiene una tabla MBR»','Modo UEFI con disco MBR.','Eliminar las particiones para que use GPT, o convertir con diskpart (clean, convert gpt) tras respaldar.'],
+ ['Después de instalar Ubuntu, arranca directo a Windows','El orden de arranque UEFI deja primero a Windows Boot Manager.','Poner «ubuntu» primero en el UEFI o usar el menú de arranque; GRUB ofrecerá ambos.'],
+ ['Sin Wi-Fi ni red después de instalar','Falta el controlador.','Windows: Administrador de dispositivos / Windows Update. Ubuntu: ubuntu-drivers o software de terceros.'],
+ ['apt dice «¿es usted superusuario?»','Falta sudo.','Escribir sudo delante del comando y la contraseña del usuario.']
+].forEach(function(d){var b=document.createElement('button');b.textContent=d[0];b.setAttribute('aria-pressed','false');b.onclick=function(){
+  each($('dx1'),function(x){x.setAttribute('aria-pressed',x===b)});$('dx1-k').textContent='CAUSA PROBABLE';$('dx1-h').textContent=d[0];$('dx1-c').textContent=d[1];$('dx1-s').textContent='Qué hacer: '+d[2]};$('dx1').appendChild(b)});
+
+/* ---------- ejercicio ---------- */
+Kit.quiz($('qz'),[
+ ['Quieres pasar de Windows 10 a Windows 11 sin perder archivos ni programas. ¿Qué instalación usas?',['Limpia','Actualización (in-place)','Desatendida','Imagen'],1,'La actualización conserva archivos, aplicaciones y configuración.'],
+ ['En un disco MBR quieres 6 particiones. ¿Cómo?',['6 primarias','3 primarias + 1 extendida con lógicas','No se puede','4 extendidas'],1,'MBR permite 4 entradas: la extendida contiene las lógicas.'],
+ ['Necesitas copiar un archivo de 6 GB en una USB que usarás en Windows y Mac. ¿Qué formato?',['FAT32','exFAT','NTFS','ext4'],1,'FAT32 no acepta archivos de más de 4 GB; exFAT sí y lo leen ambos.'],
+ ['¿Qué partición necesita un equipo UEFI para arrancar Ubuntu?',['/home en ext4','Partición EFI en FAT32 montada en /boot/efi','Partición swap','Extendida'],1,'La EFI guarda el cargador de arranque (GRUB).'],
+ ['¿Qué hace «sudo apt update»?',['Instala todas las actualizaciones','Actualiza la lista de paquetes disponibles','Reinicia el equipo','Borra programas viejos'],1,'Luego «sudo apt upgrade» instala las actualizaciones.'],
+ ['¿Qué método de arranque instala por la red desde un servidor?',['USB','DVD','PXE','CD-ROM'],2,'PXE: la tarjeta de red descarga el instalador.']
+]);
+
+Deck.start();
+})();
+</script>
+</body>
+</html>
