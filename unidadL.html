@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unidad L: Seguridad y mantenimiento · TESI 2108</title>
+<meta name="description" content="TESI 2108 Reparación de Computadoras. Unidad L: amenazas comunes, prevención, copias de respaldo, monitoreo, destrucción segura de datos, ESD y seguridad personal, contada como un escáner de seguridad.">
+<link rel="preload" href="assets/fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/deck.css">
+<style>
+/* Tema de la Unidad L: el escáner de seguridad. Radar que barre, escudo que se marca y bitácora del análisis. */
+:root{--ground:#F1F5F2;--tone:#DFE7E2;--tone2:#C3D0C8;--ink:#0B1A12;--soft:#45564C;--accent:#15803D;--accent-ink:#fff;--field:#0B1A12;--field-ink:#ECFDF3;--hi:#4ADE80;--warn:#F59E0B;--bad:#DC2626}
+#bar{background:#06110B}
+#map button.ch{background:transparent;box-shadow:inset 0 0 0 3px var(--hi)}
+#map button.ch.seen{background:var(--hi)}
+#map button.cur,#map button.ch.cur{background:#fff;box-shadow:none}
+button.go{background:var(--accent);color:#fff}
+button[aria-pressed=true]{background:var(--ink);color:#fff}
+
+/* capítulos: escáner */
+.scan-ch{position:absolute;inset:0;background:radial-gradient(circle at 76% 38%,#0F3B27,#06140D 64%);color:#E8FFF1;padding:64px 74px}
+.scan-ch .tag{font:600 20px var(--mono);color:var(--hi)}
+.scan-ch .ch-title{font-size:70px;line-height:.98;letter-spacing:-.035em;font-weight:800;margin-top:16px;max-width:640px}
+.scan-ch .what{font-size:24px;line-height:1.4;max-width:600px;margin-top:20px;color:#BFE8CF}
+.scan-ch .radar{position:absolute;right:90px;top:96px;width:400px;height:400px;border-radius:50%;border:2px solid #1F6B45;background:repeating-radial-gradient(circle,transparent 0 48px,rgba(74,222,128,.13) 49px 50px);overflow:hidden}
+.scan-ch .radar::after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(74,222,128,.42),transparent 24%);animation:sweep 3.2s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.scan-ch .shield{position:absolute;left:110px;top:92px;width:180px;height:216px;z-index:1}
+.scan-ch .shield .sh{fill:rgba(74,222,128,.12);stroke:var(--hi);stroke-width:3}
+.scan-ch .shield .tick{fill:none;stroke:var(--hi);stroke-width:8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80;stroke-dashoffset:80}
+.slide.on .scan-ch .shield .tick{animation:tk .8s 1.1s forwards}
+@keyframes tk{to{stroke-dashoffset:0}}
+.scan-ch .log{position:absolute;right:70px;top:520px;width:440px;font:500 16px/1.5 var(--mono);color:#BFE8CF}
+.scan-ch .log div{opacity:0;transform:translateY(6px)}
+.slide.on .scan-ch .log div{animation:ln .35s forwards}
+.scan-ch .log .ok{color:var(--hi)}.scan-ch .log .wr{color:#FCD34D}.scan-ch .log .no{color:#FCA5A5}
+@keyframes ln{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.scan-ch .radar::after{animation:none}.scan-ch .log div{opacity:1;transform:none}.slide.on .scan-ch .log div{animation:none}.scan-ch .shield .tick{stroke-dashoffset:0}}
+
+/* bloques */
+.ficha{background:#fff;padding:18px 22px}
+.ficha .k{font:600 16px var(--mono);color:var(--accent)}
+.ficha h3{margin-top:4px}
+.ficha p{font-size:19px;line-height:1.4;margin-top:6px;color:var(--soft)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.msg{background:#fff;padding:12px 16px;font-size:20px;min-height:52px;margin-top:12px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{font-size:17px;padding:9px 13px;background:#fff}
+.chip.sel{background:var(--ink);color:#fff}.chip.ok{background:#1E9E4F;color:#fff;opacity:.45}.chip.bad{background:#C0392B;color:#fff}
+.bins{display:grid;gap:10px;margin-top:12px}
+.bin{background:var(--field);color:var(--field-ink);padding:10px 12px;min-height:96px}
+.bin h3{font-size:18px;color:var(--hi)}
+.bin .in{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.bin .in span{background:rgba(255,255,255,.14);padding:4px 8px;font-size:14px}
+.pill{display:inline-block;font:700 14px var(--mono);padding:3px 8px;background:var(--tone);color:var(--ink)}
+
+/* repaso */
+.back{display:grid;grid-template-columns:420px 1fr;gap:20px;margin-top:16px}
+.back .exam{background:var(--field);color:var(--field-ink);padding:26px 28px}
+.back .exam .k{font:600 16px var(--mono);color:var(--hi)}
+.back .exam h3{font-size:34px;line-height:1.1;margin-top:8px;color:#fff}
+.back .exam p{font-size:20px;line-height:1.45;margin-top:12px;color:#CDEBD8}
+.recall{display:flex;flex-direction:column;gap:12px}
+.recall .rc{background:#fff;padding:16px 20px}
+.recall .rc b{font-size:21px;display:block}
+.recall .rc button{margin-top:10px;font-size:16px}
+.recall .rc .ans{font-size:19px;color:var(--accent);margin-top:8px;font-weight:600;display:none}
+.recall .rc.open .ans{display:block}
+
+/* malware */
+.gal2{display:grid;grid-template-columns:290px 1fr;gap:20px;margin-top:14px}
+.tabs{display:flex;flex-direction:column;gap:6px}
+.tabs button{text-align:left;font-size:18px;padding:8px 14px;background:#fff;color:var(--ink)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.mwgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.mwgrid div{background:var(--ground);padding:12px 14px}
+.mwgrid b{font:600 14px var(--mono);color:var(--accent);letter-spacing:.04em}
+.mwgrid p{font-size:19px;margin-top:4px;color:var(--ink)}
+
+/* phishing */
+.phish{display:grid;grid-template-columns:380px 1fr;gap:20px;margin-top:12px}
+.tactics{background:var(--field);color:var(--field-ink);padding:14px 18px;display:flex;flex-direction:column;gap:7px}
+.tactics div{font-size:16px;line-height:1.3}
+.tactics b{color:var(--hi)}
+.mail{background:#fff;border:1px solid var(--tone2);font-size:17px}
+.mail .mhead{background:#F4F6F5;padding:10px 16px;border-bottom:1px solid var(--tone2);display:flex;flex-direction:column;gap:4px}
+.mail .lb{color:var(--soft);font-weight:600;display:inline-block;width:72px}
+.mail .mbody{padding:10px 18px}
+.mail .mbody p{font-size:17px;margin-top:6px;color:var(--ink)}
+.mail .flag{cursor:pointer;border-bottom:2px dashed transparent;padding:0 2px}
+.mail .flag:hover{border-bottom-color:var(--warn)}
+.mail .flag.hit{background:#FEE2E2;border-bottom-color:var(--bad)}
+.mail .btnl{display:inline-block;background:#1D4ED8;color:#fff;padding:7px 16px;font-weight:700}
+.mail .btnl.hit{background:#B91C1C;color:#fff}
+.mail .url{font:500 14px var(--mono);color:var(--soft);background:var(--ground);padding:4px 8px}
+.mail .demo{font:600 12px var(--mono);color:var(--soft);padding:4px 16px 8px}
+
+/* contraseñas */
+.pwd{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:12px}
+.pwd input{width:100%;font:600 24px var(--mono);padding:10px 12px;border:2px solid var(--tone2);margin-top:8px;background:#fff;color:var(--ink)}
+.meter{height:16px;background:var(--tone);margin-top:12px}
+.meter b{display:block;height:100%;width:0;transition:width .3s,background .3s}
+.pwres{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px}
+.pwres strong{font-size:26px}
+.pwres span{font-size:18px;color:var(--soft)}
+.checks{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:16px}
+.checks div::before{content:'✗ ';color:var(--bad);font-weight:700}
+.checks div.ok::before{content:'✓ ';color:#15803D}
+.mfa{display:flex;flex-direction:column;gap:10px}
+.mfa .ficha{padding:12px 18px}
+.mfa .ficha p{font-size:17px}
+
+/* capas */
+.layers{display:grid;grid-template-columns:480px 1fr;gap:24px;margin-top:6px;align-items:start}
+svg.onion{width:480px;height:480px}
+svg.onion circle{cursor:pointer;stroke:#fff;stroke-width:3;transition:filter .2s}
+svg.onion circle:hover{filter:brightness(1.12)}
+svg.onion circle.sel{stroke:var(--warn);stroke-width:6}
+svg.onion text{font:700 15px var(--sans);fill:#fff;pointer-events:none;text-anchor:middle}
+.lyr ul{margin:10px 0 0 22px;font-size:19px;line-height:1.45;color:var(--ink)}
+
+/* estación */
+.harden{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-top:10px}
+.hrow{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:7px 12px;gap:10px}
+.hrow span{font-size:17px;font-weight:600}
+.hrow button{font-size:15px;padding:6px 10px;min-width:200px;background:#FEE2E2;color:#7F1D1D}
+.hrow button.good{background:#DCFCE7;color:#14532D}
+.hrow button.trap{background:#FEF3C7;color:#78350F}
+.hscore{display:flex;align-items:center;gap:14px;margin-top:10px}
+.hscore .meter{flex:1;margin:0;height:20px}
+.hscore b.v{font-size:26px;min-width:90px;text-align:right}
+
+/* escáner */
+.av{display:grid;grid-template-columns:640px 1fr;gap:20px;margin-top:12px}
+.avwin{background:#F3F3F3;border:1px solid #CFCFCF;font-family:'Segoe UI',var(--sans);color:#1B1B1B;min-height:440px;display:flex;flex-direction:column}
+.avwin .tb{background:#fff;border-bottom:1px solid #DDD;padding:8px 14px;font-size:14px;color:#555}
+.avwin .bd{padding:18px 22px;flex:1}
+.avwin h3{font-size:24px;font-weight:600}
+.avwin .bt{background:#0067C0;color:#fff;font-size:16px;padding:8px 16px;margin-top:12px}
+.avwin .pg{height:6px;background:#DDD;margin-top:16px}
+.avwin .pg b{display:block;height:100%;width:0;background:#0067C0}
+.avwin .st{font-size:15px;margin-top:8px;color:#444;min-height:22px}
+.threat{background:#fff;border-left:5px solid #C42B1C;padding:12px 16px;margin-top:14px;display:none}
+.threat.show{display:block}
+.threat b{font-size:17px}
+.threat p{font-size:15px;margin-top:4px;color:#333}
+.threat .acts{display:flex;gap:8px;margin-top:10px}
+.threat .acts button{font-size:14px;padding:6px 12px;background:#E5E5E5;color:#111}
+.avside{display:flex;flex-direction:column;gap:10px}
+.avside .ficha{padding:12px 18px}
+.avside .ficha p{font-size:17px}
+
+/* 7 pasos */
+.mr{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px}
+.mr .pool{display:flex;flex-direction:column;gap:8px}
+.mr .pool button{text-align:left;font-size:17px;padding:8px 14px;background:#fff;color:var(--ink)}
+.mr .pool button.wrong{background:#FEE2E2}
+.mr ol{background:var(--field);color:var(--field-ink);padding:14px 18px 14px 44px;min-height:350px;font-size:18px;line-height:1.35}
+.mr ol li{margin-bottom:8px}
+.mr ol li::marker{color:var(--hi);font-weight:800}
+
+/* respaldo */
+.bk{display:grid;grid-template-columns:1fr 340px;gap:20px;margin-top:12px}
+.bars{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;align-items:end;height:290px;background:#fff;padding:14px 16px 0;border-bottom:3px solid var(--ink)}
+.bars .col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bars .col i{display:block;width:72%;background:var(--tone2);transition:height .5s}
+.bars .col i.full{background:#1D4ED8}.bars .col i.inc{background:#15803D}.bars .col i.dif{background:#B45309}
+.bars .col i.need{outline:4px solid var(--warn);outline-offset:2px}
+.bars .col span{font:700 15px var(--mono);margin-bottom:4px}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:6px 16px;font-weight:700;font-size:17px;text-align:center}
+.bkstats{display:flex;flex-direction:column;gap:10px}
+.stat{background:var(--field);color:var(--field-ink);padding:12px 16px}
+.stat .v{font-size:30px;font-weight:800;line-height:1.1;color:var(--hi)}
+.stat .l{font-size:16px;margin-top:4px}
+
+/* 3-2-1 */
+.r321{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:12px}
+.opts321{display:flex;flex-direction:column;gap:8px}
+.opts321 button{text-align:left;font-size:17px;padding:10px 14px;background:#fff;color:var(--ink)}
+.opts321 button[aria-pressed=true]{background:var(--ink);color:#fff}
+.opts321 button:disabled{opacity:1;background:var(--tone);color:var(--ink)}
+.rule{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rule div{padding:14px;color:#fff;background:#B91C1C;font-weight:800;font-size:30px;text-align:center}
+.rule div small{display:block;font-size:15px;font-weight:600;margin-top:4px}
+.rule div.ok{background:#15803D}
+
+/* monitoreo */
+.tm{background:#fff;border:1px solid #CFCFCF;margin-top:12px;display:grid;grid-template-columns:330px 1fr;font-family:'Segoe UI',var(--sans);color:#1B1B1B}
+.tm .meters{border-right:1px solid #DDD;padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+.tm .mt b{font-size:16px}
+.tm .mt span{float:right;font:700 16px var(--mono)}
+.tm .mt .meter{height:12px;margin-top:5px}
+.tm table{width:100%;border-collapse:collapse;font-size:15px}
+.tm th{text-align:left;font-weight:600;color:#555;padding:8px 10px;border-bottom:1px solid #DDD}
+.tm td{padding:7px 10px;border-bottom:1px solid #EEE}
+.tm tr.sus td{background:#FEF3C7}
+
+/* destrucción */
+.dst{display:grid;grid-template-columns:420px 1fr;gap:22px;margin-top:12px}
+.dst .list{display:flex;flex-direction:column;gap:7px}
+.dst .list button{text-align:left;font-size:17px;padding:9px 14px;background:#fff;color:var(--ink)}
+.dst .list button[aria-pressed=true]{background:var(--ink);color:#fff}
+.lvl{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:10px}
+.lvl i{height:16px;background:var(--tone)}
+.lvl i.on{background:var(--bad)}
+.lvl.safe i.on{background:#15803D}
+.lvlx{display:flex;justify-content:space-between;font:600 13px var(--mono);color:var(--soft);margin-top:4px}
+.media{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.media div{background:var(--ground);padding:10px 14px;font-size:17px}
+
+/* ESD */
+.esd{display:grid;grid-template-columns:600px 1fr;gap:20px;margin-top:12px}
+.volt{background:var(--field);color:var(--field-ink);padding:18px 22px}
+.volt .v{font:800 52px var(--sans);letter-spacing:-.03em;color:var(--hi);line-height:1}
+.volt .v.hot{color:#FCA5A5}
+.volt .meter{background:#1C3326;height:14px;margin-top:10px}
+.volt .marks{display:flex;justify-content:space-between;font:600 13px var(--mono);color:#9CC9AC;margin-top:4px}
+.volt .seg{margin-top:14px}
+.volt .seg button{background:#1C3326;color:#fff}
+.volt .seg button[aria-pressed=true]{background:var(--hi);color:var(--ink)}
+.volt .st{font-size:18px;margin-top:10px;min-height:76px;line-height:1.35}
+.esdside{display:flex;flex-direction:column;gap:10px}
+.esdside .ficha{padding:12px 18px}
+.esdside .ficha p{font-size:17px}
+
+/* diagnóstico y ejercicio */
+.dx{display:grid;grid-template-columns:440px 1fr;gap:22px;margin-top:14px}
+.dx .list{display:flex;flex-direction:column;gap:8px}
+.dx .list button{text-align:left;font-size:17px;padding:9px 14px;background:#fff}
+.dx .list button[aria-pressed=true]{background:var(--ink);color:#fff}
+.dx .ans{background:#fff;padding:20px 24px;min-height:300px}
+.dx .ans .k{font:600 16px var(--mono);color:var(--accent)}
+.dx .ans p{font-size:21px;margin-top:6px}
+.quiz{margin-top:16px}
+.quiz .qz-q{font-size:30px;font-weight:700;line-height:1.2;min-height:76px}
+.quiz .ops{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.quiz .ops button{text-align:left;font-size:20px;padding:14px 18px;background:#fff;color:var(--ink)}
+.quiz .ops button.ok{background:#1E9E4F;color:#fff}
+.quiz .ops button.bad{background:#C0392B;color:#fff}
+.quiz .why{font-size:20px;margin-top:14px;min-height:62px;background:var(--tone);padding:12px 16px}
+.quiz .foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:21px;font-weight:600}
+.dots{display:flex;gap:6px}.dots i{width:22px;height:10px;background:var(--tone2)}.dots i.ok{background:#1E9E4F}.dots i.bad{background:#C0392B}.dots i.cur{background:var(--ink)}
+.discrow{position:absolute;left:72px;right:72px;bottom:40px}
+.slide.field-hi{background:var(--hi)}
+.field-hi .q{font-size:38px;line-height:1.12;letter-spacing:-.02em;font-weight:800;max-width:1130px}
+.field-hi ol{font-size:23px;line-height:1.4;margin:14px 0 0 30px;max-width:1100px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage" data-name="TESI 2108 · Unidad L">
+
+<section class="slide chapter" data-title="Portada">
+  <div class="scan-ch" data-log="Escaneando la estación A208-07…|Firewall: activo ✓|Antivirus: actualizado ✓|Copia de respaldo: verificada ✓|Pulsera ESD: conectada ✓"><div class="tag" data-a>TESI 2108 · SEMANA 14</div><h1 class="ch-title mask" style="font-size:78px"><span>Unidad L: Seguridad y mantenimiento</span></h1><p class="what" data-a>Lunes 30 de noviembre de 2026 · Prof. Eduardo O. De Jesús Arroyo · Instituto Tecnológico de Puerto Rico</p></div>
+</section>
+
+<section class="slide" data-title="Retomamos">
+  <h2 class="mask"><span>Retomamos después del receso</span></h2>
+  <div class="back">
+    <div class="exam" data-a><div class="k">HOY · ENTREGA</div><h3>Examen Parcial 2 (para la casa)</h3><p>Se entrega hoy por OrbundSIS, en Word o PDF. Revisa que contestaste las siete partes y que tu nombre está en la primera página.</p><p>Después del repaso empezamos la Unidad L: proteger el equipo, los datos y a ti mismo.</p></div>
+    <div class="recall" id="rcl" data-a>
+      <div class="rc"><b>1. ¿Qué tabla de particiones y qué firmware exige Windows 11?</b><button>Ver respuesta</button><div class="ans">GPT, con UEFI y Secure Boot (y TPM 2.0).</div></div>
+      <div class="rc"><b>2. ¿Qué diferencia hay entre «sudo apt update» y «sudo apt upgrade»?</b><button>Ver respuesta</button><div class="ans">update actualiza la lista de paquetes; upgrade instala las actualizaciones.</div></div>
+      <div class="rc"><b>3. Copias un archivo de 6 GB a una USB para Windows y Mac. ¿Qué formato?</b><button>Ver respuesta</button><div class="ans">exFAT: FAT32 no acepta archivos de más de 4 GB.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Al terminar la clase">
+  <h2 class="mask"><span>Al terminar la clase podrás…</span></h2>
+  <div class="grid3" style="margin-top:18px">
+    <div class="ficha" data-a><div class="k">L.1 · AMENAZAS</div><h3>Comparar amenazas</h3><p>Malware e ingeniería social: cómo entran y qué señales dejan.</p></div>
+    <div class="ficha" data-a><div class="k">L.1 · PREVENCIÓN</div><h3>Prevenir</h3><p>Defensa en capas, contraseñas, MFA y la eliminación de malware.</p></div>
+    <div class="ficha" data-a><div class="k">L.1 · RESPALDO Y MONITOREO</div><h3>Respaldar y monitorear</h3><p>Completa, incremental y diferencial; regla 3-2-1; línea base.</p></div>
+    <div class="ficha" data-a><div class="k">L.2 · ESTACIÓN SEGURA</div><h3>Asegurar la estación</h3><p>Las mejores prácticas para una PC de trabajo.</p></div>
+    <div class="ficha" data-a><div class="k">L.2 · DESTRUCCIÓN</div><h3>Eliminar datos bien</h3><p>Sobrescribir, borrado criptográfico y destrucción física.</p></div>
+    <div class="ficha" data-a><div class="k">L.3 · SEGURIDAD PERSONAL</div><h3>Trabajar seguro</h3><p>ESD, energía, levantar peso, ambiente y mantenimiento preventivo.</p></div>
+  </div>
+</section>
+
+<!-- CAP 1 -->
+<section class="slide chapter" data-title="01 · Amenazas comunes">
+  <div class="scan-ch" data-log="Analizando el correo entrante…|Adjunto factura.pdf.exe: sospechoso ⚠|Enlace acortado: verificando…|Remitente: dominio falso ✗|Mensaje enviado a cuarentena ✓"><div class="tag" data-a>CAPÍTULO 01</div><h2 class="ch-title mask"><span>Amenazas comunes</span></h2><p class="what" data-a>Tipos de malware, ingeniería social y contraseñas.</p></div>
+</section>
+
+<section class="slide" data-title="Tipos de malware">
+  <h2 class="mask"><span>Malware: programas que hacen daño</span></h2>
+  <div class="gal2">
+    <div class="tabs" id="mw-tabs" data-a></div>
+    <div class="ficha" data-a><div class="k" id="mw-k"></div><h3 id="mw-h" style="font-size:34px"></h3>
+      <div class="mwgrid"><div><b>CÓMO ENTRA</b><p id="mw-in"></p></div><div><b>QUÉ HACE</b><p id="mw-do"></p></div><div><b>SEÑAL TÍPICA</b><p id="mw-sg"></p></div><div><b>DEFENSA</b><p id="mw-df"></p></div></div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Ingeniería social">
+  <h2 class="mask"><span>Ingeniería social: engañan a la persona, no a la PC</span></h2>
+  <div class="phish">
+    <div class="tactics" data-a>
+      <div><b>Phishing:</b> correo falso enviado a muchos.</div>
+      <div><b>Spear phishing y whaling:</b> dirigido a una persona o a un ejecutivo.</div>
+      <div><b>Smishing y vishing:</b> por mensaje de texto o por llamada.</div>
+      <div><b>Suplantación:</b> se hace pasar por técnico, jefe o proveedor.</div>
+      <div><b>Tailgating:</b> entra detrás de alguien autorizado.</div>
+      <div><b>Shoulder surfing:</b> mira tu pantalla o tu PIN.</div>
+      <div><b>Dumpster diving:</b> busca datos en la basura.</div>
+      <div><b>Evil twin:</b> red Wi-Fi falsa con un nombre conocido.</div>
+    </div>
+    <div class="mail" id="mail" data-a>
+      <div class="mhead">
+        <div><span class="lb">De:</span><span class="flag" data-f="0">Soporte BancoEjemplo &lt;seguridad@bancoejemplo.verificar-cuenta.example&gt;</span></div>
+        <div><span class="lb">Asunto:</span><span class="flag" data-f="1">¡URGENTE! Su cuenta será suspendida en 24 horas</span></div>
+        <div><span class="lb">Adjunto:</span><span class="flag" data-f="2">📎 Estado_de_cuenta.pdf.exe</span></div>
+      </div>
+      <div class="mbody">
+        <p><span class="flag" data-f="3">Estimado cliente:</span></p>
+        <p>Detectamos actividad inusual en su cuenta. Para evitar la <span class="flag" data-f="4">suspención</span> de su cuenta, confirme sus datos hoy mismo.</p>
+        <p><span class="flag" data-f="5">Escriba su número de tarjeta, su PIN y su contraseña</span> en el siguiente enlace:</p>
+        <p><span class="flag btnl" data-f="6">Verificar mi cuenta</span></p>
+        <p class="url" id="ph-url">Pasa el ratón sobre el botón para ver adónde lleva.</p>
+      </div>
+      <div class="demo">EJEMPLO DIDÁCTICO · BancoEjemplo es un banco ficticio</div>
+    </div>
+  </div>
+  <div class="msg" id="ph-m" data-a>Encuentra las 7 señales de phishing: toca cada parte sospechosa del correo. (0 de 7)</div>
+</section>
+
+<section class="slide" data-title="¿Qué amenaza es?">
+  <h2 class="mask"><span>¿Qué amenaza es? Clasifica cada caso</span></h2>
+  <div class="chips" id="thc" data-a></div>
+  <div class="bins" id="thb" data-a style="grid-template-columns:repeat(4,1fr)">
+    <div class="bin" data-bin="rw"><h3>Ransomware</h3><div class="in"></div></div>
+    <div class="bin" data-bin="tr"><h3>Troyano</h3><div class="in"></div></div>
+    <div class="bin" data-bin="kl"><h3>Keylogger</h3><div class="in"></div></div>
+    <div class="bin" data-bin="cm"><h3>Criptominero</h3><div class="in"></div></div>
+    <div class="bin" data-bin="ph"><h3>Phishing</h3><div class="in"></div></div>
+    <div class="bin" data-bin="sm"><h3>Smishing o vishing</h3><div class="in"></div></div>
+    <div class="bin" data-bin="tg"><h3>Tailgating</h3><div class="in"></div></div>
+    <div class="bin" data-bin="ss"><h3>Shoulder surfing</h3><div class="in"></div></div>
+  </div>
+  <div class="msg" id="thm" data-a>Toca un caso y luego la amenaza.</div>
+</section>
+
+<section class="slide" data-title="Contraseñas y MFA">
+  <h2 class="mask"><span>Contraseñas y autenticación de múltiples factores</span></h2>
+  <div class="pwd">
+    <div class="ficha" data-a><div class="k">PROBADOR DE CONTRASEÑAS</div>
+      <input id="pw" type="text" autocomplete="off" spellcheck="false" placeholder="Un ejemplo, nunca una real">
+      <div class="seg" id="pw-ex" style="margin-top:10px"><button data-v="pumas2026">pumas2026</button><button data-v="P@ssw0rd!">P@ssw0rd!</button><button data-v="Mi-perro-come-arroz-en-Manati">Mi-perro-come-arroz-en-Manati</button></div>
+      <div class="meter"><b id="pw-bar"></b></div>
+      <div class="pwres"><strong id="pw-l">—</strong><span id="pw-t"></span></div>
+      <div class="checks" id="pw-c"><div data-c="len">12 caracteres o más</div><div data-c="mix">Mayúsculas y minúsculas</div><div data-c="num">Números</div><div data-c="sym">Símbolos</div><div data-c="dic" style="grid-column:span 2">No es una palabra común (aunque cambies letras por símbolos)</div></div>
+      <p class="small" style="margin-top:8px">Estimación didáctica: un equipo que prueba 10 mil millones de contraseñas por segundo.</p>
+    </div>
+    <div class="mfa" data-a>
+      <div class="ficha"><div class="k">FACTOR 1 · ALGO QUE SABES</div><p>Contraseña, frase de contraseña o PIN.</p></div>
+      <div class="ficha"><div class="k">FACTOR 2 · ALGO QUE TIENES</div><p>Teléfono con aplicación autenticadora, llave de seguridad USB o tarjeta inteligente.</p></div>
+      <div class="ficha"><div class="k">FACTOR 3 · ALGO QUE ERES</div><p>Huella o rostro (Windows Hello, Unidad H).</p></div>
+      <div class="ficha" style="background:var(--field);color:var(--field-ink)"><p style="color:var(--field-ink)"><b style="color:var(--hi)">MFA = dos factores distintos.</b> Contraseña + PIN no es MFA: ambos son «algo que sabes». Usa un administrador de contraseñas y no repitas la misma en dos sitios.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CAP 2 -->
+<section class="slide chapter" data-title="02 · Prevenir y asegurar">
+  <div class="scan-ch" data-log="Aplicando la lista de seguridad…|Cuenta Invitado: deshabilitada ✓|Reproducción automática: desactivada ✓|Bloqueo de pantalla: 5 min ✓|BitLocker: cifrando 42 %…"><div class="tag" data-a>CAPÍTULO 02</div><h2 class="ch-title mask"><span>Prevenir y asegurar</span></h2><p class="what" data-a>Defensa en capas, la estación de trabajo segura y cómo eliminar malware.</p></div>
+</section>
+
+<section class="slide" data-title="Defensa en capas">
+  <h2 class="mask"><span>Defensa en capas: si una falla, la otra detiene</span></h2>
+  <div class="layers">
+    <svg class="onion" id="onion" viewBox="0 0 480 480" data-a></svg>
+    <div class="ficha lyr" data-a><div class="k" id="ly-k">TOCA UNA CAPA</div><h3 id="ly-h" style="font-size:32px">De afuera hacia adentro</h3><ul id="ly-u"><li>Cada anillo protege lo que está dentro.</li><li>Las personas atraviesan todas las capas: la capacitación es parte de cada una.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Asegura la estación">
+  <h2 class="mask"><span>Asegura la estación A208-07</span></h2>
+  <div class="hscore" data-a><b style="font-size:19px">Nivel de seguridad</b><div class="meter"><b id="hs-bar"></b></div><b class="v" id="hs-v">0 / 10</b></div>
+  <div class="harden" id="hd" data-a></div>
+  <div class="msg" id="hs-m" data-a>Toca cada ajuste para cambiarlo. Ojo: dos cambios empeoran la seguridad.</div>
+</section>
+
+<section class="slide" data-title="Escáner antimalware">
+  <h2 class="mask"><span>El antimalware encontró algo: ¿qué haces?</span></h2>
+  <div class="av">
+    <div class="avwin" data-a>
+      <div class="tb">Seguridad de Windows · Protección antivirus y contra amenazas</div>
+      <div class="bd">
+        <h3>Amenazas actuales</h3>
+        <p style="font-size:15px;color:#444;margin-top:4px">Última actualización de inteligencia de seguridad: hoy, 7:12 a. m.</p>
+        <button class="bt" id="av-go">Examen rápido</button> <button class="bt" id="av-rs" style="background:#5C5C5C">Reiniciar</button>
+        <div class="pg"><b id="av-pg"></b></div>
+        <div class="st" id="av-st">Sin examinar hoy.</div>
+        <div class="threat" id="av-th"><b>⚠ Amenaza encontrada · Grave</b><p>Trojan:Win32/Ejemplo.A (troyano de ejemplo)</p><p style="font-family:var(--mono);font-size:13px">C:\Users\estudiante\Descargas\activador_office.exe</p>
+          <div class="acts"><button data-a2="q">Poner en cuarentena</button><button data-a2="r">Quitar</button><button data-a2="p">Permitir en el dispositivo</button></div></div>
+      </div>
+    </div>
+    <div class="avside" data-a>
+      <div class="ficha"><div class="k">CUARENTENA</div><p>El archivo queda aislado, no borrado: se puede restaurar si fue un falso positivo.</p></div>
+      <div class="ficha"><div class="k">ANTES DE EXAMINAR</div><p>Actualiza las firmas: un antivirus viejo no reconoce el malware nuevo.</p></div>
+      <div class="ficha"><div class="k">ROOTKITS</div><p>Examen sin conexión (Microsoft Defender Offline) o desde un medio de arranque: el malware no está activo.</p></div>
+      <div class="msg" id="av-m" style="margin-top:0">Pulsa «Examen rápido».</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Eliminar malware: 7 pasos">
+  <h2 class="mask"><span>Eliminar malware: los 7 pasos en orden (CompTIA)</span></h2>
+  <div class="mr">
+    <div class="pool" id="mr-pool" data-a></div>
+    <ol id="mr-list" data-a></ol>
+  </div>
+  <div class="msg" id="mr-m" data-a>Toca los pasos en el orden correcto.</div>
+</section>
+
+<!-- CAP 3 -->
+<section class="slide chapter" data-title="03 · Respaldar y monitorear">
+  <div class="scan-ch" data-log="Copia completa: domingo ✓|Incremental lunes: 1.2 GB ✓|Incremental martes: 0.8 GB ✓|Copia en la nube: sincronizada ✓|Prueba de restauración: correcta ✓"><div class="tag" data-a>CAPÍTULO 03</div><h2 class="ch-title mask"><span>Respaldar y monitorear</span></h2><p class="what" data-a>Tipos de copias, la regla 3-2-1 y el rendimiento diario.</p></div>
+</section>
+
+<section class="slide" data-title="Tipos de copia de respaldo">
+  <h2 class="mask"><span>Completa, incremental o diferencial</span></h2>
+  <div class="seg" id="bk-t" data-a><button data-t="full">Completa todos los días</button><button data-t="inc">Completa el lunes + incrementales</button><button data-t="dif">Completa el lunes + diferenciales</button></div>
+  <div class="bk">
+    <div data-a><div class="bars" id="bk-bars"></div><div class="days"><span>Lunes</span><span>Martes</span><span>Miércoles</span><span>Jueves</span><span>Viernes</span></div></div>
+    <div class="bkstats" data-a>
+      <div class="stat"><div class="v" id="bk-sp">—</div><div class="l">Espacio usado en la semana</div></div>
+      <div class="stat"><div class="v" id="bk-rs">—</div><div class="l">Copias que necesitas para restaurar el viernes (en amarillo)</div></div>
+      <p class="small" style="margin-top:2px">Datos: 50 GB el lunes; cambian 3, 2, 4 y 1 GB de martes a viernes.</p>
+    </div>
+  </div>
+  <div class="msg" id="bk-m" data-a></div>
+</section>
+
+<section class="slide" data-title="Regla 3-2-1">
+  <h2 class="mask"><span>La regla 3-2-1: arma tu plan</span></h2>
+  <div class="r321">
+    <div class="opts321" id="r3" data-a></div>
+    <div data-a>
+      <div class="rule"><div id="r3-a">3<small>copias</small></div><div id="r3-b">2<small>tipos de medio</small></div><div id="r3-c">1<small>fuera del sitio</small></div></div>
+      <div class="msg" id="r3-m">Escoge dónde guardar las copias.</div>
+      <div class="grid2" style="margin-top:10px">
+        <div class="ficha" style="padding:12px 16px"><div class="k">WINDOWS</div><p style="font-size:16px">Historial de archivos y Copia de seguridad de Windows. Un punto de restauración no es una copia de tus archivos.</p></div>
+        <div class="ficha" style="padding:12px 16px"><div class="k">LINUX</div><p style="font-size:16px">Déjà Dup o <span class="pill">rsync -av</span>. Y siempre: prueba que puedes restaurar.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Monitorear el rendimiento">
+  <h2 class="mask"><span>Monitorea el rendimiento: compara con la línea base</span></h2>
+  <div class="seg" id="tm-s" data-a><button data-s="0">Línea base (PC sana)</button><button data-s="1">«Todo está lento»</button><button data-s="2">«Los ventiladores no paran»</button><button data-s="3">«El disco siempre al 100 %»</button></div>
+  <div class="tm" data-a>
+    <div class="meters" id="tm-m"></div>
+    <div><table><thead><tr><th>Proceso</th><th>CPU</th><th>Memoria</th><th>Disco</th></tr></thead><tbody id="tm-p"></tbody></table></div>
+  </div>
+  <div class="msg" id="tm-d" data-a></div>
+  <p class="small" data-a style="margin-top:8px">Windows: Administrador de tareas (Ctrl + Mayús + Esc), Monitor de recursos (resmon), Monitor de rendimiento (perfmon), Visor de eventos. Linux: htop, free -h, df -h.</p>
+</section>
+
+<!-- CAP 4 -->
+<section class="slide chapter" data-title="04 · Destrucción de datos">
+  <div class="scan-ch" data-log="Sobrescribiendo el sector 1,048,576…|Pasada 1 de 1: ceros ✓|Verificando la unidad… ✓|Certificado de destrucción: emitido ✓"><div class="tag" data-a>CAPÍTULO 04</div><h2 class="ch-title mask"><span>Destrucción de datos</span></h2><p class="what" data-a>Borrar no es destruir: métodos según el tipo de unidad y lo que pasará con ella.</p></div>
+</section>
+
+<section class="slide" data-title="Borrar no es destruir">
+  <h2 class="mask"><span>Borrar no es destruir: ¿se puede recuperar?</span></h2>
+  <div class="dst">
+    <div class="list" id="ds" data-a></div>
+    <div class="ficha" data-a><div class="k" id="ds-k">ESCOGE UN MÉTODO</div><h3 id="ds-h" style="font-size:30px">—</h3>
+      <div class="lvl" id="ds-l"><i></i><i></i><i></i><i></i><i></i></div><div class="lvlx"><span>FÁCIL DE RECUPERAR</span><span>IMPOSIBLE</span></div>
+      <p id="ds-p" style="font-size:20px;margin-top:12px;color:var(--ink)"></p>
+      <div class="media"><div id="ds-hdd"><b>HDD:</b> —</div><div id="ds-ssd"><b>SSD:</b> —</div></div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="¿Qué método usas?">
+  <h2 class="mask"><span>¿Qué método de destrucción usas?</span></h2>
+  <div class="chips" id="dsc" data-a></div>
+  <div class="bins" id="dsb" data-a style="grid-template-columns:repeat(4,1fr)">
+    <div class="bin" data-bin="ow" style="min-height:150px"><h3>Sobrescribir (borrado seguro)</h3><div class="in"></div></div>
+    <div class="bin" data-bin="ce" style="min-height:150px"><h3>Borrado criptográfico o Secure Erase</h3><div class="in"></div></div>
+    <div class="bin" data-bin="dg" style="min-height:150px"><h3>Desmagnetizar</h3><div class="in"></div></div>
+    <div class="bin" data-bin="ph" style="min-height:150px"><h3>Destrucción física + certificado</h3><div class="in"></div></div>
+  </div>
+  <div class="msg" id="dsm" data-a>Toca un caso y luego el método.</div>
+</section>
+
+<!-- CAP 5 -->
+<section class="slide chapter" data-title="05 · Seguridad personal y ESD">
+  <div class="scan-ch" data-log="Pulsera ESD: 1 MΩ conectada ✓|Tapete antiestático: a tierra ✓|Cable de corriente: desconectado ✓|Anillos y reloj: retirados ✓"><div class="tag" data-a>CAPÍTULO 05</div><h2 class="ch-title mask"><span>Seguridad personal y ESD</span></h2><p class="what" data-a>Protege los componentes de la estática y protégete tú: energía, peso, fuego y ambiente.</p></div>
+</section>
+
+<section class="slide" data-title="Descarga electrostática">
+  <h2 class="mask"><span>ESD: la chispa que no sientes también daña</span></h2>
+  <div class="esd">
+    <div class="volt" data-a>
+      <div class="k" style="font:600 15px var(--mono);color:#9CC9AC">VOLTAJE ESTÁTICO EN TU CUERPO (SIMULACIÓN)</div>
+      <div class="v" id="es-v">0 V</div>
+      <div class="meter"><b id="es-bar"></b></div>
+      <div class="marks"><span>0</span><span>100 V: ya daña</span><span>3,000 V: la sientes</span><span>15,000+</span></div>
+      <div class="seg" id="es-a"><button data-e="walk">Caminar sobre la alfombra</button><button data-e="chair">Levantarte de la silla</button><button data-e="hum" aria-pressed="false">Humedad baja (20 %)</button><button data-e="strap" aria-pressed="false">Ponerte la pulsera ESD</button><button data-e="chassis">Tocar el chasis sin pintura</button><button data-e="ram" style="background:#7F1D1D">Tocar el módulo de RAM</button><button data-e="reset" style="background:#333">Reiniciar</button></div>
+      <div class="st" id="es-m">Prueba las acciones y luego toca la RAM.</div>
+    </div>
+    <div class="esdside" data-a>
+      <div class="ficha"><div class="k">PULSERA ESD</div><p>Con resistencia de 1 MΩ, conectada a tierra o al chasis: drena la carga poco a poco.</p></div>
+      <div class="ficha"><div class="k">TAPETE Y BOLSAS</div><p>Tapete antiestático a tierra; guarda las piezas en bolsas antiestáticas, nunca encima de ellas.</p></div>
+      <div class="ficha"><div class="k">SIN PULSERA</div><p>Toca el metal sin pintar del chasis antes de tocar piezas. Sujeta los módulos por los bordes.</p></div>
+      <div class="ficha"><div class="k">EXCEPCIÓN</div><p>No uses la pulsera al trabajar en alto voltaje (fuente, CRT): te conectaría al circuito.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Seguridad personal">
+  <h2 class="mask"><span>¿Correcto o peligroso?</span></h2>
+  <div class="chips" id="sfc" data-a></div>
+  <div class="bins" id="sfb" data-a style="grid-template-columns:1fr 1fr">
+    <div class="bin" data-bin="ok" style="min-height:190px"><h3>✓ Correcto</h3><div class="in"></div></div>
+    <div class="bin" data-bin="no" style="min-height:190px;background:#3B0D0D"><h3 style="color:#FCA5A5">✗ Peligroso</h3><div class="in"></div></div>
+  </div>
+  <div class="msg" id="sfm" data-a>Toca una práctica y luego su grupo.</div>
+</section>
+
+<section class="slide" data-title="Energía y ambiente">
+  <h2 class="mask"><span>Energía, ambiente y desecho</span></h2>
+  <div class="grid3" style="margin-top:16px">
+    <div class="ficha" data-a><div class="k">SUPRESOR DE PICOS</div><h3>Protege de picos</h3><p>Rayos y el regreso de la luz. No mantiene el equipo encendido en un apagón. Mira los joules.</p></div>
+    <div class="ficha" data-a><div class="k">UPS</div><h3>Batería de respaldo</h3><p>Minutos para guardar y apagar bien. Obligatoria al actualizar el BIOS (Unidad J).</p></div>
+    <div class="ficha" data-a><div class="k">TEMPERATURA Y HUMEDAD</div><h3>Fresco y moderado</h3><p>Muy seco aumenta la ESD; muy húmedo causa condensación. Ventilación sin obstáculos.</p></div>
+    <div class="ficha" data-a><div class="k">POLVO</div><h3>Aire comprimido</h3><p>Con la PC desconectada, sujetando los ventiladores para que no giren. Aspiradora para electrónica.</p></div>
+    <div class="ficha" data-a><div class="k">LIMPIEZA</div><h3>Microfibra y alcohol</h3><p>Alcohol isopropílico en contactos. Nunca rocíes líquido directo a la pantalla o al teclado.</p></div>
+    <div class="ficha" data-a><div class="k">DESECHO</div><h3>Reciclaje autorizado</h3><p>Baterías, tóner y equipos. Consulta la hoja SDS del producto (Unidades G y H).</p></div>
+  </div>
+</section>
+
+<!-- CAP 6 -->
+<section class="slide chapter" data-title="06 · Mantenimiento y diagnóstico">
+  <div class="scan-ch" data-log="Tareas programadas: 10 ✓|Windows Update: al día ✓|S.M.A.R.T.: sin errores ✓|Bitácora del laboratorio: actualizada ✓"><div class="tag" data-a>CAPÍTULO 06</div><h2 class="ch-title mask"><span>Mantenimiento y diagnóstico</span></h2><p class="what" data-a>El plan de mantenimiento preventivo y los problemas de seguridad más comunes.</p></div>
+</section>
+
+<section class="slide" data-title="Plan de mantenimiento preventivo">
+  <h2 class="mask"><span>Arma el plan de mantenimiento del A-208</span></h2>
+  <div class="chips" id="pmc" data-a></div>
+  <div class="bins" id="pmb" data-a style="grid-template-columns:repeat(4,1fr)">
+    <div class="bin" data-bin="d" style="min-height:170px"><h3>Diaria</h3><div class="in"></div></div>
+    <div class="bin" data-bin="s" style="min-height:170px"><h3>Semanal</h3><div class="in"></div></div>
+    <div class="bin" data-bin="m" style="min-height:170px"><h3>Mensual</h3><div class="in"></div></div>
+    <div class="bin" data-bin="t" style="min-height:170px"><h3>Trimestral o semestral</h3><div class="in"></div></div>
+  </div>
+  <div class="msg" id="pmm" data-a>Toca una tarea y luego su frecuencia.</div>
+</section>
+
+<section class="slide" data-title="Diagnostica la falla">
+  <h2 class="mask"><span>Problemas comunes de seguridad</span></h2>
+  <div class="dx"><div class="list" id="dx1" data-a></div>
+    <div class="ans" data-a><div class="k" id="dx1-k">SÍNTOMA</div><h3 id="dx1-h" style="font-size:28px">Escoge un síntoma</h3><p id="dx1-c"></p><p id="dx1-s" style="color:var(--soft)"></p></div></div>
+</section>
+
+<section class="slide field-hi" data-title="Actividad: asegura una PC del A-208">
+  <p class="small" style="color:var(--ink);font-size:24px;font-weight:700">Laboratorio A-208 · en parejas · 40 minutos</p>
+  <p class="q">En una PC del salón, con supervisión:</p>
+  <ol>
+    <li>En Seguridad de Windows, verifica el antivirus, el firewall y las actualizaciones.</li>
+    <li>Crea un punto de restauración y configura el Historial de archivos hacia una USB; restaura un archivo.</li>
+    <li>Anota la línea base: CPU, memoria y disco en el Administrador de tareas.</li>
+    <li>Con la pulsera ESD conectada, retira y vuelve a instalar un módulo de RAM.</li>
+  </ol>
+  <p style="font-size:20px;margin-top:12px;font-weight:600">No cambies contraseñas ni cifres discos del laboratorio. Documenta todo en la bitácora.</p>
+  <div class="discrow"><div class="timer" data-timer="2400"></div></div>
+</section>
+
+<section class="slide" data-title="Ejercicio corto">
+  <h2 class="mask"><span>Ejercicio corto: seis preguntas</span></h2>
+  <div class="quiz" id="qz" data-a>
+    <div class="qz-q"></div><div class="ops"></div><div class="why"></div>
+    <div class="foot"><div class="dots"></div><span class="qz-n"></span><button class="go qz-next">Siguiente</button></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Referencias">
+  <h2 class="mask"><span>Referencias</span></h2>
+  <div class="ficha" data-a style="margin-top:14px;font-size:19px;line-height:1.6">
+    CISA. (s.f.). <i>Recognize and report phishing</i>. Cybersecurity and Infrastructure Security Agency. https://www.cisa.gov<br>
+    CompTIA. (2025). <i>CompTIA A+ Core 1 (220-1201) y Core 2 (220-1202) exam objectives</i>. CompTIA.<br>
+    Kissel, R., Regenscheid, A., Scholl, M., &amp; Stine, K. (2014). <i>Guidelines for media sanitization</i> (NIST SP 800-88 Rev. 1). NIST.<br>
+    Meyers, M. (2025). <i>CompTIA A+ certification all-in-one exam guide</i> (11th ed.). McGraw-Hill.<br>
+    Microsoft. (s.f.). <i>Seguridad de Windows</i> e <i>Historial de archivos</i>. https://support.microsoft.com<br>
+    Instituto Tecnológico de Puerto Rico. (2026). <i>Prontuario TESI 2108: Reparación de Computadoras</i> (rev. mayo 2026), Unidad L.<br><br>
+    <span class="small">Las pantallas de Seguridad de Windows y del Administrador de tareas son recreaciones didácticas simplificadas. BancoEjemplo y sus direcciones son ficticios. Windows es marca de Microsoft.</span>
+  </div>
+</section>
+
+<section class="slide chapter" data-title="Cierre">
+  <div class="scan-ch" data-log="Análisis completo ✓|Amenazas encontradas: 0 ✓|Próximo análisis: lunes 7 de diciembre"><div class="tag" data-a>EQUIPO PROTEGIDO</div><h2 class="ch-title mask"><span>Próxima: resolución de problemas</span></h2><p class="what" data-a>Lunes 7 de diciembre, Unidad M: la teoría de resolución de problemas aplicada a la tarjeta madre, la RAM, la energía, los discos, el video, la red, el sistema operativo, la seguridad y las impresoras.</p></div>
+</section>
+
+</div></div>
+<script src="assets/deck.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+function press(cont,attr,val){[].forEach.call(cont.querySelectorAll('['+attr+']'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute(attr))===String(val))})}
+function each(el,fn){[].forEach.call(el.children,fn)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* ---------- capítulos: escáner ---------- */
+[].forEach.call(document.querySelectorAll('.scan-ch'),function(w){var lines=(w.dataset.log||'').split('|');
+  w.insertAdjacentHTML('beforeend','<div class="radar"><svg class="shield" viewBox="0 0 100 120" aria-hidden="true"><path class="sh" d="M50 4 L92 20 V58 C92 88 72 106 50 116 C28 106 8 88 8 58 V20 Z"/><path class="tick" d="M30 60 L45 75 L72 44"/></svg></div><div class="log" aria-hidden="true">'+
+    lines.map(function(l,i){var c=/✓/.test(l)?'ok':/⚠/.test(l)?'wr':/✗/.test(l)?'no':'';return '<div class="'+c+'" style="animation-delay:'+(0.5+i*0.45).toFixed(2)+'s">&gt; '+esc(l)+'</div>'}).join('')+'</div>')});
+
+/* ---------- repaso ---------- */
+each($('rcl'),function(rc){rc.querySelector('button').onclick=function(){rc.classList.toggle('open');this.textContent=rc.classList.contains('open')?'Ocultar':'Ver respuesta'}});
+
+/* ---------- malware ---------- */
+var MW=[['Virus','SE PEGA A UN ARCHIVO','Dentro de un programa o documento que alguien abre.','Se copia a otros archivos cuando lo ejecutas.','Archivos dañados; programas que fallan.','Antivirus actualizado; no abrir archivos de origen desconocido.'],
+ ['Gusano','SE PROPAGA SOLO','Por la red, aprovechando una vulnerabilidad sin parchar.','Salta de equipo en equipo sin que nadie lo abra.','Red lenta; muchas conexiones raras.','Actualizaciones y firewall.'],
+ ['Troyano','SE DISFRAZA','Como programa útil: «activador gratis», juego o crack.','Abre una puerta trasera para controlar el equipo.','Programas que nadie instaló; acceso remoto.','Descargar solo de fuentes oficiales; cuenta estándar.'],
+ ['Ransomware','SECUESTRA TUS ARCHIVOS','Por correo, descargas o un servicio expuesto.','Cifra los archivos y pide un rescate.','Extensiones cambiadas y una nota de rescate.','Copias de respaldo fuera de línea; actualizaciones; no pagar.'],
+ ['Spyware y keylogger','TE ESPÍA','Programa oculto o un adaptador USB entre el teclado y la PC.','Registra lo que escribes y lo que visitas.','Cuentas comprometidas sin explicación.','Antimalware, MFA y revisar físicamente los puertos.'],
+ ['Rootkit','SE ESCONDE','Con otro malware, con privilegios de administrador.','Se oculta en el núcleo o en el arranque.','El antivirus no ve nada, pero el problema sigue.','Secure Boot (Unidad J), examen sin conexión, reinstalar.'],
+ ['Botnet','EQUIPO ZOMBI','Con un troyano o un gusano.','Une tu PC a miles de otras para enviar spam o atacar.','Tráfico de red alto sin explicación.','Antimalware, firewall y actualizaciones.'],
+ ['Adware y PUP','ANUNCIOS Y EXTRAS','Junto a un programa gratuito («Siguiente, Siguiente…»).','Muestra anuncios; cambia la página de inicio y el buscador.','Ventanas emergentes y barras nuevas en el navegador.','Leer cada paso al instalar; quitar extensiones y programas no deseados.'],
+ ['Criptominero','USA TU PROCESADOR','Por un troyano o una página web maliciosa.','Usa la CPU o la GPU para minar criptomonedas.','CPU al 100 % y ventiladores al máximo sin programas abiertos.','Administrador de tareas para hallarlo; antimalware.']],mi=0;
+function mw(){var m=MW[mi];$('mw-tabs').innerHTML=MW.map(function(x,i){return '<button data-i="'+i+'" aria-pressed="'+(i===mi)+'">'+x[0]+'</button>'}).join('');
+  $('mw-k').textContent=m[1];$('mw-h').textContent=m[0];$('mw-in').textContent=m[2];$('mw-do').textContent=m[3];$('mw-sg').textContent=m[4];$('mw-df').textContent=m[5];
+  each($('mw-tabs'),function(b){b.onclick=function(){mi=+b.dataset.i;mw()}})}
+mw();
+
+/* ---------- phishing ---------- */
+var FL=['Remitente: el dominio no es el del banco (bancoejemplo.example). Lee la dirección completa, no solo el nombre.','Urgencia y amenaza: «24 horas» para que actúes sin pensar.','Doble extensión: «.pdf.exe» es un programa disfrazado de documento.','Saludo genérico: tu banco conoce tu nombre.','Falta de ortografía: «suspención» se escribe «suspensión».','Pide datos que un banco nunca pide por correo: tarjeta, PIN y contraseña.','El enlace no lleva al sitio del banco: lleva a bancoejemplo.verificar-datos.example.'],found={};
+[].forEach.call($('mail').querySelectorAll('.flag'),function(f){f.onclick=function(){var i=+f.dataset.f;found[i]=1;f.classList.add('hit');var n=Object.keys(found).length;
+  $('ph-m').textContent=FL[i]+' ('+n+' de 7)'+(n===7?' ¡Las encontraste todas! Ante la duda, no toques nada: entra al sitio escribiendo tú la dirección y reporta el correo.':'')}});
+var btn=$('mail').querySelector('.btnl');btn.onmouseenter=function(){$('ph-url').textContent='http://bancoejemplo.verificar-datos.example/login'};btn.onmouseleave=function(){$('ph-url').textContent='Pasa el ratón sobre el botón para ver adónde lleva.'};
+
+/* ---------- sorter amenazas ---------- */
+Kit.sorter($('thc'),$('thb'),[['Los archivos terminan en .locked y una nota pide pago','rw','Ransomware: desconecta el equipo de la red y restaura desde una copia limpia.'],
+ ['Descargó un «activador gratis» y ahora alguien controla su PC','tr','Troyano: venía disfrazado de programa útil.'],
+ ['Un adaptador USB pequeño entre el teclado y la torre','kl','Keylogger de hardware: revisa los puertos físicamente.'],
+ ['CPU al 100 % y ventiladores al máximo sin programas abiertos','cm','Criptominero: búscalo en el Administrador de tareas.'],
+ ['Correo de «Recursos Humanos» pide la contraseña en un enlace','ph','Phishing por correo.'],
+ ['SMS: «Su paquete está retenido, pague $1.99 aquí»','sm','Smishing: phishing por mensaje de texto.'],
+ ['Alguien sin credencial entra al laboratorio detrás de un estudiante','tg','Tailgating: cada persona debe usar su propia credencial.'],
+ ['Una persona mira por encima de tu hombro mientras escribes el PIN','ss','Shoulder surfing: cubre el teclado; usa filtro de privacidad.']],$('thm'),'¡Completo! El malware ataca al equipo; la ingeniería social ataca a la persona.');
+
+/* ---------- contraseñas ---------- */
+var COMMON=['password','contrasena','123456','qwerty','admin','pumas','itpr','manati','tesi','iloveyou','abc123','welcome','letmein','puertorico','boricua','111111','000000','2026','2025'];
+function norm(s){return s.toLowerCase().replace(/0/g,'o').replace(/@/g,'a').replace(/[1!|]/g,'i').replace(/3/g,'e').replace(/\$/g,'s').replace(/5/g,'s').replace(/7/g,'t').replace(/4/g,'a')}
+function ttxt(sec){if(sec<1)return 'se adivina al instante';var u=[['segundos',60],['minutos',60],['horas',24],['días',365],['años',1e6]],v=sec,n='segundos';
+  for(var i=0;i<u.length;i++){n=u[i][0];if(v<u[i][1]||i===u.length-1)break;v/=u[i][1]}if(n==='años'&&v>=1e6)return 'más de un millón de años';return 'unos '+Math.max(1,Math.round(v)).toLocaleString('en-US')+' '+n}
+function pw(){var s=$('pw').value,pool=0,c={len:s.length>=12,mix:/[a-z]/.test(s)&&/[A-Z]/.test(s),num:/\d/.test(s),sym:/[^A-Za-z0-9]/.test(s)};
+  if(/[a-z]/.test(s))pool+=26;if(/[A-Z]/.test(s))pool+=26;if(/\d/.test(s))pool+=10;if(/[^A-Za-z0-9]/.test(s))pool+=33;
+  var ent=s.length?s.length*Math.log2(pool||1):0,ns=norm(s),dic=COMMON.some(function(w){return ns.indexOf(w)>=0&&ns.length<w.length+6});c.dic=!dic&&s.length>0;
+  if(dic)ent=Math.min(ent,22);if(/^(.)\1+$/.test(s))ent=Math.min(ent,8);
+  var lab=!s?'—':ent<28?'Muy débil':ent<36?'Débil':ent<60?'Aceptable':ent<80?'Fuerte':'Muy fuerte',col=ent<28?'#DC2626':ent<36?'#F97316':ent<60?'#EAB308':ent<80?'#22C55E':'#15803D';
+  $('pw-bar').style.width=Math.min(100,ent/100*100)+'%';$('pw-bar').style.background=col;$('pw-l').textContent=lab;$('pw-t').textContent=s?'Para adivinarla: '+ttxt(Math.pow(2,ent-1)/1e10):'';
+  each($('pw-c'),function(d){d.classList.toggle('ok',!!c[d.dataset.c])})}
+$('pw').oninput=pw;each($('pw-ex'),function(b){b.onclick=function(){$('pw').value=b.dataset.v;pw()}});pw();
+
+/* ---------- capas ---------- */
+var LY=[['FÍSICA','Física','#14532D',225,['Cerraduras y control de acceso (credencial o biométrico).','Candado de cable para laptops.','Evitar el tailgating; registro de visitantes.','Filtro de privacidad (Unidad G).']],
+ ['RED','Red','#166534',180,['Firewall.','Wi-Fi con WPA3 y contraseña fuerte.','Cambiar la contraseña predeterminada del router.','Red separada para invitados.']],
+ ['EQUIPO','Sistema operativo','#15803D',135,['Actualizaciones automáticas.','Antivirus y antimalware.','Cuentas estándar y UAC activo.','Contraseña del BIOS y Secure Boot.']],
+ ['APLICACIONES','Aplicaciones','#16A34A',90,['Instalar solo de fuentes oficiales.','Actualizar el navegador y los programas.','Quitar programas que no se usan.','No habilitar macros de documentos desconocidos.']],
+ ['DATOS','Datos','#22C55E',48,['Cifrado: BitLocker o LUKS.','Permisos NTFS: cada quien ve lo suyo.','Copias de respaldo.','Destrucción segura al desechar.']]];
+$('onion').innerHTML=LY.map(function(l,i){return '<circle data-i="'+i+'" cx="240" cy="240" r="'+l[3]+'" fill="'+l[2]+'"/>'}).join('')+LY.map(function(l,i){var y=i===4?246:240-l[3]+28;return '<text x="240" y="'+y+'">'+l[0]+'</text>'}).join('');
+[].forEach.call($('onion').querySelectorAll('circle'),function(c){c.onclick=function(){var l=LY[+c.dataset.i];[].forEach.call($('onion').querySelectorAll('circle'),function(x){x.classList.toggle('sel',x===c)});
+  $('ly-k').textContent='CAPA '+(+c.dataset.i+1)+' DE 5';$('ly-h').textContent=l[1];$('ly-u').innerHTML=l[4].map(function(t){return '<li>'+esc(t)+'</li>'}).join('')}});
+
+/* ---------- estación ---------- */
+var HD=[['Contraseña de la cuenta','Sin contraseña','Contraseña fuerte',0,'Una cuenta sin contraseña la abre cualquiera que se siente.'],
+ ['Cuenta Invitado','Habilitada','Deshabilitada',0,'Deshabilitar Invitado quita una entrada sin contraseña.'],
+ ['Uso diario','Cuenta de administrador','Cuenta estándar',0,'Menor privilegio: el malware no puede instalarse sin permiso.'],
+ ['Bloqueo de pantalla','Nunca','5 min, con contraseña',0,'Y Windows + L al levantarte.'],
+ ['Reproducción automática','Activada','Desactivada',0,'Evita que una USB ejecute algo al conectarse.'],
+ ['Firewall','Desactivado','Activado',0,'Bloquea conexiones no autorizadas.'],
+ ['Antivirus','Firmas de hace 3 meses','Actualizado',0,'Sin firmas nuevas no reconoce el malware nuevo.'],
+ ['Windows Update','En pausa','Automático',0,'Los parches cierran vulnerabilidades que usan los gusanos.'],
+ ['Cifrado BitLocker','Apagado','Activado (clave guardada)',0,'Si roban el disco, los datos no se leen. Guarda la clave de recuperación.'],
+ ['Contraseña del BIOS','Ninguna','Supervisor configurada',0,'Nadie cambia el arranque para entrar desde una USB (Unidad J).'],
+ ['Control de cuentas (UAC)','Activado','Desactivado',1,'¡Error! UAC avisa antes de cambios de administrador. Déjalo activado.'],
+ ['Carpeta Documentos','Compartida: solo yo','Compartida: Todos, control total',1,'¡Error! Cualquiera en la red podría leer o borrar tus archivos.']],hs=HD.map(function(){return 0});
+function hdDraw(){var sc=0;$('hd').innerHTML=HD.map(function(h,i){var on=hs[i],cls=h[3]?(on?'trap':'good'):(on?'good':'');if(!h[3]&&on)sc++;if(h[3]&&on)sc--;
+  return '<div class="hrow"><span>'+esc(h[0])+'</span><button data-i="'+i+'" class="'+cls+'">'+esc(on?h[2]:h[1])+'</button></div>'}).join('');
+  sc=Math.max(0,sc);$('hs-v').textContent=sc+' / 10';$('hs-bar').style.width=sc*10+'%';$('hs-bar').style.background=sc<4?'#DC2626':sc<8?'#EAB308':'#15803D';
+  [].forEach.call($('hd').querySelectorAll('button'),function(b){b.onclick=function(){var i=+b.dataset.i;hs[i]=hs[i]?0:1;hdDraw();var h=HD[i];
+    $('hs-m').textContent=(hs[i]?h[4]:'Volviste a «'+h[1]+'».')+(sc===10&&!hs[10]&&!hs[11]?' ¡Estación asegurada!':'')}})}
+hdDraw();
+
+/* ---------- escáner ---------- */
+var avT=null;function avReset(){clearInterval(avT);$('av-pg').style.width='0';$('av-st').textContent='Sin examinar hoy.';$('av-th').classList.remove('show');$('av-m').textContent='Pulsa «Examen rápido».';$('av-go').disabled=false}
+$('av-rs').onclick=avReset;
+$('av-go').onclick=function(){var p=0;$('av-go').disabled=true;$('av-th').classList.remove('show');clearInterval(avT);avT=setInterval(function(){p+=4;$('av-pg').style.width=p+'%';
+  $('av-st').textContent='Examinando… '+Math.round(p*482.13).toLocaleString('en-US')+' archivos';if(p>=100){clearInterval(avT);$('av-st').textContent='Examen completado: 48,213 archivos · 1 amenaza encontrada';$('av-th').classList.add('show');
+  $('av-m').textContent='Escoge una acción para la amenaza.'}},110)};
+each($('av-th').querySelector('.acts'),function(b){b.onclick=function(){var a=b.dataset.a2;
+  $('av-m').textContent=a==='q'?'Correcto: quedó en cuarentena, aislado. Después sigue los 7 pasos y educa al usuario sobre los «activadores».':a==='r'?'También sirve: se elimina. Antes de quitar, confirma que no es un falso positivo de un programa legítimo.':'¡No! «Permitir» deja el troyano activo. Solo se permite un archivo que sabes con certeza que es legítimo.'}});
+
+/* ---------- 7 pasos ---------- */
+var MR=['Investigar y verificar los síntomas de malware.','Poner en cuarentena el sistema infectado (desconectarlo de la red).','Deshabilitar Restaurar sistema (en Windows).','Remediar: actualizar el antimalware y escanear (modo seguro o entorno de arranque).','Programar escaneos y ejecutar actualizaciones.','Habilitar Restaurar sistema y crear un punto de restauración.','Educar al usuario final.'],mrN=0;
+var MRW=['Primero confirma que es malware: observa los síntomas.','Aísla el equipo para que no infecte a otros.','Los puntos de restauración pueden contener el malware y reinfectar el equipo.','Ahora sí: actualiza las firmas y limpia.','Evita que vuelva: escaneos programados y parches.','Con el equipo limpio, crea un punto de restauración nuevo.','El último paso: que el usuario sepa cómo evitarlo.'];
+function mrInit(){mrN=0;$('mr-list').innerHTML='';var o=MR.map(function(t,i){return i});o=[3,6,1,4,0,5,2];
+  $('mr-pool').innerHTML=o.map(function(i){return '<button data-i="'+i+'">'+esc(MR[i])+'</button>'}).join('');$('mr-m').textContent='Toca los pasos en el orden correcto.';
+  each($('mr-pool'),function(b){b.onclick=function(){var i=+b.dataset.i;if(i===mrN){b.remove();$('mr-list').insertAdjacentHTML('beforeend','<li>'+esc(MR[i])+'</li>');$('mr-m').textContent=MRW[i];mrN++;
+    if(mrN===7)$('mr-m').textContent='¡Orden correcto! Por qué se deshabilita Restaurar sistema: los puntos viejos pueden guardar el malware.'}else{b.classList.add('wrong');setTimeout(function(){b.classList.remove('wrong')},600);$('mr-m').textContent='Todavía no: busca el paso '+(mrN+1)+'.'}}})}
+mrInit();
+
+/* ---------- respaldo ---------- */
+var BK={full:{s:[50,53,55,59,60],c:'full',n:[4],m:'Cada día copia todo: restaurar es lo más simple (una sola copia), pero usa mucho espacio y cada copia tarda más.'},
+ inc:{s:[50,3,2,4,1],c:'inc',n:[0,1,2,3,4],m:'Incremental: copia solo lo que cambió desde la copia anterior. Es la más rápida y la que menos espacio usa, pero para restaurar necesitas la completa y todas las incrementales.'},
+ dif:{s:[50,3,5,9,10],c:'dif',n:[0,4],m:'Diferencial: copia lo que cambió desde la última completa, así que crece cada día. Para restaurar necesitas solo la completa y la última diferencial.'}};
+function bk(t){press($('bk-t'),'data-t',t);var b=BK[t],tot=b.s.reduce(function(a,x){return a+x},0);
+  $('bk-bars').innerHTML=b.s.map(function(v,i){var cls=i===0||t==='full'?'full':b.c;return '<div class="col"><span>'+v+' GB</span><i class="'+cls+(b.n.indexOf(i)>=0?' need':'')+'" style="height:'+(v/60*220+6)+'px"></i></div>'}).join('');
+  $('bk-sp').textContent=tot+' GB';$('bk-rs').textContent=b.n.length+(b.n.length===1?' copia':' copias');$('bk-m').textContent=b.m}
+each($('bk-t'),function(x){x.onclick=function(){bk(x.dataset.t)}});bk('inc');
+
+/* ---------- 3-2-1 ---------- */
+var R3=[['Original en el disco interno de la PC','int',0,1],['Otra partición del mismo disco','int',0,0],['Disco externo USB en el escritorio','ext',0,0],['NAS del laboratorio','net',0,0],['Nube (OneDrive o Google Drive)','cloud',1,0],['Disco externo guardado en otro edificio','ext',1,0]],r3=R3.map(function(x){return x[3]});
+function r3d(){$('r3').innerHTML=R3.map(function(x,i){return '<button data-i="'+i+'" aria-pressed="'+!!r3[i]+'"'+(i===0?' disabled':'')+'>'+(r3[i]?'☑ ':'☐ ')+esc(x[0])+'</button>'}).join('');
+  var n=0,med={},off=0;R3.forEach(function(x,i){if(r3[i]){n++;med[x[1]]=1;if(x[2])off=1}});var m=Object.keys(med).length;
+  $('r3-a').className=n>=3?'ok':'';$('r3-b').className=m>=2?'ok':'';$('r3-c').className=off?'ok':'';
+  $('r3-m').textContent=r3[1]?'Ojo: otra partición del mismo disco no protege si el disco falla; no cuenta como otro medio.':n>=3&&m>=2&&off?'¡Cumple la regla 3-2-1! Ahora programa las copias y prueba una restauración.':'Copias: '+n+' · medios distintos: '+m+' · fuera del sitio: '+off+'.';
+  each($('r3'),function(b){b.onclick=function(){var i=+b.dataset.i;if(i)r3[i]=r3[i]?0:1;r3d()}})}
+r3d();
+
+/* ---------- monitoreo ---------- */
+var TM=[[[8,42,2,'0.1 Mbps'],[['Microsoft Edge','4 %','620 MB','0.1 MB/s'],['Microsoft Teams','2 %','410 MB','0 MB/s'],['Explorador de Windows','1 %','95 MB','0 MB/s'],['Antimalware Service Executable','1 %','180 MB','0 MB/s']],-1,'Esta es la línea base: anótala con la PC sana para compararla cuando alguien diga que está lenta.'],
+ [[35,96,100,'0.4 Mbps'],[['Microsoft Edge (38 pestañas)','12 %','3,900 MB','2.1 MB/s'],['Adobe Photoshop','15 %','2,400 MB','1.4 MB/s'],['Microsoft Teams','5 %','1,100 MB','0.3 MB/s'],['Sistema','3 %','—','18.5 MB/s']],-1,'Memoria al 96 % y disco al 100 %: no cabe todo en la RAM y Windows usa el disco como memoria virtual. Cierra programas o amplía la RAM (Unidad E).'],
+ [[100,48,3,'12 Mbps'],[['svchost32.exe','92 %','310 MB','0 MB/s'],['Microsoft Edge','4 %','600 MB','0.1 MB/s'],['Explorador de Windows','1 %','95 MB','0 MB/s'],['Antimalware Service Executable','1 %','180 MB','0 MB/s']],0,'«svchost32.exe» imita al legítimo svchost.exe, pero corre desde AppData y usa toda la CPU y la red: posible criptominero. Clic derecho › Abrir ubicación del archivo y sigue los 7 pasos.'],
+ [[6,40,100,'0.1 Mbps'],[['Sistema','1 %','—','0.4 MB/s'],['Microsoft Edge','3 %','600 MB','0.1 MB/s'],['Explorador de Windows','1 %','95 MB','0 MB/s'],['Antimalware Service Executable','0 %','180 MB','0 MB/s']],-1,'Disco al 100 % casi sin datos transferidos y con tiempos de respuesta de segundos: el disco está fallando. Respalda primero, revisa S.M.A.R.T. (Unidad F) y el Visor de eventos.']];
+function tm(s){press($('tm-s'),'data-s',s);var t=TM[s],v=t[0];
+  $('tm-m').innerHTML=[['CPU',v[0]],['Memoria',v[1]],['Disco',v[2]]].map(function(x){var col=x[1]>90?'#DC2626':x[1]>60?'#EAB308':'#15803D';return '<div class="mt"><b>'+x[0]+'</b><span>'+x[1]+' %</span><div class="meter"><b style="width:'+x[1]+'%;background:'+col+'"></b></div></div>'}).join('')+'<div class="mt"><b>Red (Ethernet)</b><span>'+v[3]+'</span></div>';
+  $('tm-p').innerHTML=t[1].map(function(p,i){return '<tr'+(i===t[2]?' class="sus"':'')+'><td>'+esc(p[0])+'</td><td>'+p[1]+'</td><td>'+p[2]+'</td><td>'+p[3]+'</td></tr>'}).join('');$('tm-d').textContent=t[3]}
+each($('tm-s'),function(b){b.onclick=function(){tm(+b.dataset.s)}});tm(0);
+
+/* ---------- destrucción ---------- */
+var DS=[['Mandarlo a la Papelera',1,'Se restaura con dos clics.','Recuperable.','Recuperable.'],
+ ['Vaciar la Papelera o Mayús + Supr',2,'Solo se borra la referencia al archivo: los datos siguen ahí hasta que algo los sobrescriba.','Recuperable con programas.','A menudo se pierden pronto por TRIM, pero no es seguro.'],
+ ['Formato rápido',2,'Crea una tabla de archivos nueva; los datos quedan intactos.','Recuperable con programas.','Igual: no es un método de borrado.'],
+ ['Formato completo',4,'Windows escribe ceros en toda la partición y revisa sectores.','Adecuado para reutilizar.','No es suficiente: la nivelación de desgaste deja copias en celdas ocultas.'],
+ ['Borrado seguro (sobrescribir)',4,'Herramientas que sobrescriben toda la unidad; en Windows: «Quitar todo» y «Limpiar la unidad» al restablecer.','Adecuado para donar o reutilizar.','Use mejor el borrado del fabricante.'],
+ ['Borrado criptográfico o Secure Erase',5,'La unidad borra la clave de cifrado o todas sus celdas con su propio comando.','No aplica en la mayoría.','El método recomendado para SSD.'],
+ ['Destrucción física',5,'Trituradora, perforadora, desmagnetizador (solo medios magnéticos) o incineración. Se pide un certificado de destrucción.','Imposible de recuperar.','Triturar; desmagnetizar no sirve.']],di=-1;
+DS.forEach(function(d,i){var b=document.createElement('button');b.textContent=(i+1)+'. '+d[0];b.setAttribute('aria-pressed','false');b.onclick=function(){
+  each($('ds'),function(x){x.setAttribute('aria-pressed',x===b)});$('ds-k').textContent='MÉTODO '+(i+1)+' DE 7';$('ds-h').textContent=d[0];$('ds-p').textContent=d[2];
+  each($('ds-l'),function(x,j){x.classList.toggle('on',j<d[1])});$('ds-l').classList.toggle('safe',d[1]>=4);
+  $('ds-hdd').innerHTML='<b>HDD:</b> '+esc(d[3]);$('ds-ssd').innerHTML='<b>SSD:</b> '+esc(d[4])};$('ds').appendChild(b)});
+
+Kit.sorter($('dsc'),$('dsb'),[['Laptop con HDD que se donará a una escuela','ow','Sobrescribir toda la unidad y luego reinstalar.'],
+ ['SSD que se reutiliza en otra PC del A-208','ce','Secure Erase del fabricante: el método para SSD.'],
+ ['Cinta magnética de respaldo vieja','dg','Desmagnetizar sirve en medios magnéticos (cintas y HDD).'],
+ ['HDD con expedientes de pacientes que va al reciclaje','ph','Destrucción física con certificado: datos sensibles.'],
+ ['Disco dañado que no enciende y tiene notas de estudiantes','ph','Si no enciende, no se puede sobrescribir: destrúyelo.'],
+ ['SSD con BitLocker que se venderá','ce','Borrado criptográfico: sin la clave, los datos no se leen.'],
+ ['HDD que seguirá en la misma oficina para otro empleado','ow','Sobrescribir es suficiente para reutilizarlo.'],
+ ['Teléfono de la empresa que pasa a otro empleado','ce','Restablecer de fábrica con el cifrado activo borra la clave.']],$('dsm'),'¡Completo! Desmagnetizar no sirve en un SSD: no guarda los datos de forma magnética.');
+
+/* ---------- ESD ---------- */
+var ev=0,hum=false,strap=false;
+function esd(msg){var p=Math.min(100,ev/15000*100);$('es-v').textContent=Math.round(ev).toLocaleString('en-US')+' V';$('es-v').classList.toggle('hot',ev>=100);
+  $('es-bar').style.width=p+'%';$('es-bar').style.background=ev>=3000?'#DC2626':ev>=100?'#EAB308':'#4ADE80';if(msg)$('es-m').textContent=msg;
+  press($('es-a'),'data-e','__');[].forEach.call($('es-a').querySelectorAll('[data-e=hum]'),function(b){b.setAttribute('aria-pressed',hum)});[].forEach.call($('es-a').querySelectorAll('[data-e=strap]'),function(b){b.setAttribute('aria-pressed',strap);b.textContent=strap?'Quitarte la pulsera ESD':'Ponerte la pulsera ESD'})}
+each($('es-a'),function(b){b.onclick=function(){var e=b.dataset.e,k=hum?1:0.35;
+  if(e==='walk'){if(strap)return esd('La pulsera drena la carga a tierra: te mantienes cerca de 0 V.');ev=Math.min(25000,ev+4000*k);esd('Caminar sobre la alfombra te carga'+(hum?' mucho más con el aire seco.':'. Con humedad moderada, menos.'))}
+  else if(e==='chair'){if(strap)return esd('Con la pulsera puesta, la carga se va a tierra.');ev=Math.min(25000,ev+2000*k);esd('Levantarte de una silla también genera carga estática.')}
+  else if(e==='hum'){hum=!hum;esd(hum?'Aire seco (20 %): cada movimiento genera más carga.':'Humedad moderada: la carga se disipa más fácil.')}
+  else if(e==='strap'){strap=!strap;if(strap)ev=0;esd(strap?'Pulsera conectada al chasis: igualas tu potencial con la PC y la carga se drena por la resistencia de 1 MΩ.':'Te quitaste la pulsera: vuelves a acumular carga.')}
+  else if(e==='chassis'){ev=0;esd('Tocar el metal sin pintar iguala tu carga con la del equipo. Sin pulsera, repítelo a menudo.')}
+  else if(e==='ram'){var v=ev;ev=0;esd(v>=3000?'¡Chispa! Sentiste la descarga de '+Math.round(v).toLocaleString('en-US')+' V y la RAM se dañó.':v>=100?'No sentiste nada, pero '+Math.round(v).toLocaleString('en-US')+' V bastan para dañar o debilitar el módulo (daño latente: falla después).':'Sin carga: tocaste la RAM de forma segura. Sujétala por los bordes.')}
+  else{ev=0;hum=false;strap=false;esd('Prueba las acciones y luego toca la RAM.')}}});
+esd();
+
+/* ---------- seguridad personal ---------- */
+Kit.sorter($('sfc'),$('sfb'),[['Desconectar el cable de corriente y oprimir el botón de encendido antes de abrir','ok','Así se descarga la energía residual de la tarjeta madre.'],
+ ['Abrir la fuente de poder para cambiarle el fusible','no','Los capacitores guardan carga peligrosa: la fuente se reemplaza completa.'],
+ ['Levantar la caja doblando las rodillas, con la espalda recta','ok','Y pide ayuda con cargas pesadas.'],
+ ['Apagar con agua un fuego en un equipo conectado','no','Fuego eléctrico: extintor clase C (CO₂) y corta la energía si es seguro.'],
+ ['Quitarte anillos, pulseras y reloj antes de trabajar','ok','El metal conduce y se puede enganchar.'],
+ ['Limpiar un derrame de tóner con una aspiradora común','no','El polvo fino puede encenderse: usa una aspiradora para tóner y consulta la SDS.'],
+ ['Dejar enfriar el fusor de la impresora antes de tocarlo','ok','El fusor trabaja a más de 180 °C.'],
+ ['Cargar una batería de laptop hinchada','no','Riesgo de fuego: desconéctala y llévala a reciclaje.'],
+ ['Usar la pulsera ESD al reparar una fuente de poder abierta','no','En alto voltaje, la pulsera te conecta al circuito.'],
+ ['Consultar la hoja SDS antes de manejar un químico de limpieza','ok','La SDS explica riesgos, manejo y primeros auxilios.']],$('sfm'),'¡Completo! Tu seguridad va primero; después, la del equipo.');
+
+/* ---------- plan de mantenimiento ---------- */
+Kit.sorter($('pmc'),$('pmb'),[['Revisar las alertas del antivirus y del Visor de eventos','d','Diaria: un vistazo rápido.'],['Copia incremental de los documentos','d','Diaria: protege el trabajo del día.'],
+ ['Windows Update y sudo apt upgrade','s','Semanal (o automática).'],['Examen completo del antivirus','s','Semanal, fuera del horario de clases.'],['Copia de respaldo completa','s','Semanal: base para las incrementales.'],
+ ['Liberador de espacio y Optimizar unidades','m','Mensual.'],['Revisar S.M.A.R.T. de los discos','m','Mensual: detecta fallas a tiempo (Unidad F).'],['Probar que se puede restaurar una copia','m','Mensual: una copia sin probar no es una copia.'],
+ ['Limpiar el polvo de ventiladores y filtros','t','Trimestral o semestral, según el ambiente.'],['Revisar la batería de la UPS y el firmware','t','Trimestral o semestral.']],$('pmm'),'¡Completo! Las frecuencias son una guía: se ajustan al uso. Documenta cada tarea en la bitácora.');
+
+/* ---------- diagnóstico ---------- */
+[['Archivos con extensión .locked y una nota de rescate','Ransomware.','Desconectar el equipo de la red, no pagar, avisar y restaurar desde una copia limpia fuera de línea.'],
+ ['El antivirus está desactivado y no se deja activar','Malware que lo deshabilitó.','Desconectar de la red; examen sin conexión (Defender Offline) o en modo seguro; seguir los 7 pasos.'],
+ ['El navegador cambió de página de inicio y abre anuncios','Adware o PUP (secuestrador del navegador).','Quitar extensiones y programas no deseados; restablecer el navegador.'],
+ ['Tus contactos reciben correos que no enviaste','Cuenta comprometida.','Cambiar la contraseña desde un equipo limpio, activar MFA y cerrar las sesiones abiertas.'],
+ ['Ventilador al máximo y CPU al 100 % sin programas abiertos','Criptominero o proceso malicioso.','Administrador de tareas: ubicar el proceso y su carpeta; antimalware.'],
+ ['Ventana de «soporte técnico» con un número de teléfono','Estafa de soporte técnico falso.','No llamar ni dar acceso remoto; cerrar el navegador (Administrador de tareas si no deja).'],
+ ['Los sitios web dan errores de certificado y la hora está mal','Reloj del sistema atrasado (batería CMOS, Unidad J).','Corregir la fecha y la hora; cambiar la batería CR2032.']
+].forEach(function(d){var b=document.createElement('button');b.textContent=d[0];b.setAttribute('aria-pressed','false');b.onclick=function(){
+  each($('dx1'),function(x){x.setAttribute('aria-pressed',x===b)});$('dx1-k').textContent='CAUSA PROBABLE';$('dx1-h').textContent=d[0];$('dx1-c').textContent=d[1];$('dx1-s').textContent='Qué hacer: '+d[2]};$('dx1').appendChild(b)});
+
+/* ---------- ejercicio ---------- */
+Kit.quiz($('qz'),[
+ ['Los archivos aparecen con extensión .locked y una nota pide pago. ¿Qué haces primero?',['Pagar el rescate','Desconectar el equipo de la red','Formatear de inmediato','Reiniciar varias veces'],1,'Aísla el equipo para que no cifre más archivos en la red; luego restaura desde una copia limpia.'],
+ ['Copia completa el domingo e incrementales de lunes a jueves. El viernes falla el disco. ¿Qué necesitas para restaurar?',['Solo la del jueves','La completa y la del jueves','La completa y las cuatro incrementales','Solo la completa'],2,'Cada incremental guarda solo lo que cambió desde la anterior: hacen falta todas.'],
+ ['¿Qué método NO sirve para destruir los datos de un SSD?',['Secure Erase del fabricante','Borrado criptográfico','Triturar la unidad','Desmagnetizarlo'],3,'El SSD guarda los datos en celdas flash, no de forma magnética.'],
+ ['Un sitio pide tu contraseña y luego un PIN. ¿Es autenticación de múltiples factores?',['Sí, son dos pasos','No: ambos son «algo que sabes»','Sí, si el PIN tiene 6 dígitos','Solo en el teléfono'],1,'MFA combina factores distintos: sabes, tienes o eres.'],
+ ['Al eliminar malware, ¿por qué se deshabilita Restaurar sistema?',['Para liberar espacio','Porque los puntos de restauración pueden contener el malware','Porque lo pide la licencia','Para que el antivirus sea más rápido'],1,'Un punto viejo podría reinfectar el equipo; al final se crea uno nuevo y limpio.'],
+ ['¿Con cuánto voltaje estático se puede dañar un componente?',['Solo con más de 3,000 V','Con menos de 100 V, aunque no sientas la chispa','Solo si la PC está encendida','Nunca, si es nuevo'],1,'Sientes la descarga sobre unos 3,000 V; el daño ocurre con mucho menos.']
+]);
+
+Deck.start();
+})();
+</script>
+</body>
+</html>
